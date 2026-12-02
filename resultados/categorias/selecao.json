@@ -1,0 +1,102 @@
+{
+  "manifesto_sha256": "6764b9cd841501a5088def1566ae2f2bd449e30160c9a806d26e549cb89f6eb4",
+  "configuracao": {
+    "descricao": "Todas as imagens de cada categoria do CIFAKE, selecionadas pelo sufixo do nome do arquivo",
+    "seed": 42,
+    "indices_cifar10": {
+      "aviao": 0,
+      "automovel": 1,
+      "cervo": 4
+    },
+    "validacao_por_classe": 500,
+    "limiar_dhash": 3,
+    "generalista_balanceado_por_classe": 1500,
+    "curva_aprendizado_por_classe": [
+      105,
+      450,
+      1500
+    ],
+    "reamostragens_bootstrap": 10000,
+    "metrica_principal": "f1_medio_transformados"
+  },
+  "regra_categoria": "sufixo do nome = indice CIFAR-10 + 1; sem sufixo = indice 0 (aviao)",
+  "imagens_inventariadas": 36000,
+  "imagens_no_manifesto": 35970,
+  "exclusoes": {
+    "dhash_proximo_treino": 30
+  },
+  "contagens": [
+    {
+      "categoria": "automovel",
+      "divisao": "treino",
+      "real": 4500,
+      "fake": 4500,
+      "total": 9000
+    },
+    {
+      "categoria": "automovel",
+      "divisao": "validacao",
+      "real": 500,
+      "fake": 500,
+      "total": 1000
+    },
+    {
+      "categoria": "automovel",
+      "divisao": "teste",
+      "real": 993,
+      "fake": 999,
+      "total": 1992
+    },
+    {
+      "categoria": "aviao",
+      "divisao": "treino",
+      "real": 4500,
+      "fake": 4500,
+      "total": 9000
+    },
+    {
+      "categoria": "aviao",
+      "divisao": "validacao",
+      "real": 500,
+      "fake": 500,
+      "total": 1000
+    },
+    {
+      "categoria": "aviao",
+      "divisao": "teste",
+      "real": 991,
+      "fake": 995,
+      "total": 1986
+    },
+    {
+      "categoria": "cervo",
+      "divisao": "treino",
+      "real": 4500,
+      "fake": 4500,
+      "total": 9000
+    },
+    {
+      "categoria": "cervo",
+      "divisao": "validacao",
+      "real": 500,
+      "fake": 500,
+      "total": 1000
+    },
+    {
+      "categoria": "cervo",
+      "divisao": "teste",
+      "real": 992,
+      "fake": 1000,
+      "total": 1992
+    }
+  ],
+  "tempo_segundos": 71.10966870002449,
+  "versoes": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "sklearn": "1.9.1",
+    "scipy": "1.17.1",
+    "pillow": "13.0.0",
+    "joblib": "1.6.0"
+  }
+}

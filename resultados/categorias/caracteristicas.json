@@ -1,0 +1,108 @@
+{
+  "manifesto_sha256": "6764b9cd841501a5088def1566ae2f2bd449e30160c9a806d26e549cb89f6eb4",
+  "arquivo": "data/derivados/categorias/caracteristicas.npz",
+  "arquivo_sha256": "97ea1ed3e927c01d590d59b80d901c5317447cf72ec96be50f72900bae52d4e6",
+  "forma": [
+    35970,
+    7,
+    48
+  ],
+  "cenarios": [
+    "original",
+    "jpeg_75",
+    "jpeg_30",
+    "resize_75",
+    "resize_50",
+    "blur_05",
+    "blur_10"
+  ],
+  "transformacoes": {
+    "jpeg": {
+      "quality": [
+        75,
+        30
+      ],
+      "subsampling": 0,
+      "optimize": false,
+      "progressive": false
+    },
+    "resize": {
+      "tamanhos": [
+        24,
+        16
+      ],
+      "reducao": "Lanczos",
+      "retorno": "bilinear"
+    },
+    "blur": {
+      "sigma": [
+        0.5,
+        1.0
+      ],
+      "mode": "reflect",
+      "truncate": 4.0,
+      "conversao": "arredondamento para inteiro mais proximo, uint8"
+    },
+    "entrada": "RGB 32x32"
+  },
+  "nomes": [
+    "media_r",
+    "media_g",
+    "media_b",
+    "desvio_r",
+    "desvio_g",
+    "desvio_b",
+    "hist_r_0",
+    "hist_r_1",
+    "hist_r_2",
+    "hist_r_3",
+    "hist_r_4",
+    "hist_r_5",
+    "hist_r_6",
+    "hist_r_7",
+    "hist_g_0",
+    "hist_g_1",
+    "hist_g_2",
+    "hist_g_3",
+    "hist_g_4",
+    "hist_g_5",
+    "hist_g_6",
+    "hist_g_7",
+    "hist_b_0",
+    "hist_b_1",
+    "hist_b_2",
+    "hist_b_3",
+    "hist_b_4",
+    "hist_b_5",
+    "hist_b_6",
+    "hist_b_7",
+    "corr_rg",
+    "corr_rb",
+    "corr_gb",
+    "dif_horizontal_r",
+    "dif_horizontal_g",
+    "dif_horizontal_b",
+    "dif_vertical_r",
+    "dif_vertical_g",
+    "dif_vertical_b",
+    "variancia_laplaciano",
+    "E1",
+    "E2",
+    "E3",
+    "B2",
+    "B3",
+    "B4",
+    "centroide",
+    "entropia"
+  ],
+  "energia_nula": [],
+  "tempo_segundos": 192.10871950001456,
+  "versoes": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "sklearn": "1.9.1",
+    "scipy": "1.17.1",
+    "pillow": "13.0.0",
+    "joblib": "1.6.0"
+  }
+}

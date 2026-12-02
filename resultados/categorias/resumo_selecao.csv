@@ -1,0 +1,10 @@
+categoria,divisao,real,fake,total
+automovel,treino,4500,4500,9000
+automovel,validacao,500,500,1000
+automovel,teste,993,999,1992
+aviao,treino,4500,4500,9000
+aviao,validacao,500,500,1000
+aviao,teste,991,995,1986
+cervo,treino,4500,4500,9000
+cervo,validacao,500,500,1000
+cervo,teste,992,1000,1992
