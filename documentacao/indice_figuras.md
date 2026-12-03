@@ -1,6 +1,6 @@
 # Índice de figuras para o relatório e a apresentação
 
-Para uma apresentação curta, use a sequência **1, 2, 4, 5, 6 e 7**. As demais figuras servem para detalhar as comparações e a análise de erros no relatório. Os vínculos apontam para os arquivos produzidos nas etapas experimentais.
+Para uma apresentação curta das quatro fases, use **2, 4, 7, 14 e 15**. A figura 17 ajuda a discutir a mudança na distribuição dos atributos e a 19 serve de apoio para os erros. Para aprofundar as três primeiras fases, a sequência histórica é **1, 2, 4, 5, 6 e 7**. Os vínculos apontam para as figuras já produzidas.
 
 ## Seleção principal
 
@@ -25,8 +25,20 @@ Para uma apresentação curta, use a sequência **1, 2, 4, 5, 6 e 7**. As demais
 | 12 | [Diferenças pareadas nos 15 pares](../resultados/controle_cor/comparacao/figuras/03_intervalos_pareados.png) | Controle de cor | Compare os dois painéis, F1 original e F1 médio transformado. | Os ICs são percentis de bootstrap sem ajuste para múltiplas comparações. |
 | 13 | [Diferenças por cenário de transformação](../resultados/controle_cor/comparacao/figuras/04_diferencas_por_cenario.png) | Controle de cor | Identifica quais cenários alteram o sinal ou a magnitude da diferença de F1 entre RGB e cinza. | As linhas agregam diferentes pares modelo e categoria. As versões da mesma imagem são dependentes. |
 
+## Avaliação externa
+
+| Nº | Figura | O que demonstra e como interpretar | Ressalva |
+| --- | --- | --- | --- |
+| 14 | [F1 base dos generalistas no CIFAKE e no GenImage](../resultados/avaliacao_externa/experimento/analise/figuras/01_f1_base_cifake_genimage.png) | Apresenta o F1 base dos quatro generalistas no CIFAKE e em A, B, C e D. Compare a queda externa e a direção oposta de A para D em RGB e cinza. | Comparação descritiva e sem pareamento entre datasets. CIFAKE pondera igualmente as categorias, e GenImage agrega uma amostra sem controle de conteúdo. |
+| 15 | [Diferenças pareadas no cenário base](../resultados/avaliacao_externa/experimento/analise/figuras/02_diferencas_pareadas_base.png) | Destaca D menos A para escala no quadrado central e cinza menos RGB em cada condição. Os pontos são diferenças de F1 e as linhas são intervalos percentis de 95%. | Intervalos exploratórios sem ajuste de multiplicidade. Incluir zero não estabelece equivalência. A região A–D é aproximadamente a mesma e o Lanczos pode alcançar pixels além da borda de D. |
+| 16 | [Robustez dos generalistas em A e B](../resultados/avaliacao_externa/experimento/analise/figuras/03_robustez_generalistas.png) | Compara o F1 base e o F1 sob cada uma das seis transformações em 32 × 32. Identifique as perdas sob redução de tamanho, JPEG ou desfoque por modelo. | Os cenários compartilham as imagens de origem. B já inclui JPEG 95. C e D foram avaliadas somente na base. |
+| 17 | [Distribuições de atributos sensíveis à escala](../resultados/avaliacao_externa/experimento/analise/figuras/04_atributos_escala.png) | Mostra medianas e intervalos interquartis de atributos do treino CIFAKE e das condições A, C e D. Compare as diferenças entre vizinhos e a variância do Laplaciano. | Os intervalos são descritivos das distribuições, e as mudanças observadas não identificam causas do desempenho. A referência CIFAKE usa 27.000 imagens de treino por representação. |
+| 18 | [Recall e especificidade dos generalistas](../resultados/avaliacao_externa/experimento/analise/figuras/05_recall_especificidade.png) | Evidencia como a sensibilidade a FAKE e a especificidade para REAL variam em sentidos diferentes com a escala. | O painel usa a regra de decisão congelada e a amostra externa balanceada. As barras são estimativas pontuais do cenário base. |
+| 19 | [Matrizes de confusão dos generalistas](../resultados/avaliacao_externa/experimento/analise/figuras/06_matrizes_confusao.png) | Mostra classe verdadeira nas linhas e classe predita nas colunas. Compare falsos positivos e falsos negativos de A a D, com 178 imagens por classe. | Os painéis classificam as mesmas imagens sob condições diferentes. As contagens refletem a amostra e a regra fixa, sem estimar taxas para outras populações. |
+
 ## Tabelas de origem
 
 - MVP. [F1 por modelo](../resultados/analise_final/tabelas/resumo_independente.csv) · [Diferenças pareadas](../resultados/analise_final/tabelas/diferencas_pareadas_bootstrap.csv) · [Confusões por cenário](../resultados/analise_final/tabelas/metricas_independentes.csv)
 - Multicategoria. [Transferência](../resultados/categorias/experimento/matriz_transferencia.csv) · [Curvas](../resultados/categorias/experimento/curva_aprendizado.csv) · [Diferenças pareadas](../resultados/categorias/experimento/diferencas_pareadas.csv)
 - Controle de cor. [Agregados](../resultados/controle_cor/comparacao/agregados.csv) · [Comparações pareadas](../resultados/controle_cor/comparacao/comparacoes_pareadas.csv) · [Métricas e confusões por cenário](../resultados/controle_cor/comparacao/metricas_cenario.csv)
+- Avaliação externa. [Métricas e confusões](../resultados/avaliacao_externa/experimento/metricas.csv) · [Robustez](../resultados/avaliacao_externa/experimento/robustez.csv) · [Contrastes pareados](../resultados/avaliacao_externa/experimento/analise/bootstrap.csv) · [CIFAKE e GenImage](../resultados/avaliacao_externa/experimento/analise/cifake_genimage.csv) · [Distribuições de atributos](../resultados/avaliacao_externa/experimento/analise/distribuicoes_atributos.csv) · [Transições de erros](../resultados/avaliacao_externa/experimento/analise/transicoes_erros.csv)

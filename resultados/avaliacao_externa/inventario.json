@@ -1,0 +1,64 @@
+{
+  "origem": {
+    "arrow_disk_bytes": {
+      "test": 3558541152,
+      "train": 93059841288
+    },
+    "configurations": {
+      "test": "sd14-test",
+      "train": "sd14-train"
+    },
+    "max_batches_per_shard": 3,
+    "mode": "streaming",
+    "name": "GenImage",
+    "official_partitions": {
+      "test": "val",
+      "train": "train"
+    },
+    "revision": "3f4b9f921a673be09a93b335ed728cea0c6ecf33",
+    "stream_budget_bytes": 1073741824,
+    "subset": "stable_diffusion_v_1_4",
+    "url": "https://huggingface.co/datasets/nebula/GenImage-arrow",
+    "version": "3f4b9f921a673be09a93b335ed728cea0c6ecf33"
+  },
+  "diretorio": "data/prepared/smoke",
+  "total": 400,
+  "particoes": {
+    "train/REAL": 160,
+    "train/FAKE": 160,
+    "val/REAL": 40,
+    "val/FAKE": 40
+  },
+  "elegiveis": {
+    "train/REAL": 139,
+    "train/FAKE": 160,
+    "val/REAL": 39,
+    "val/FAKE": 40
+  },
+  "problemas": [],
+  "sha256_duplicados": 0,
+  "ids_duplicados": 0,
+  "ids_em_manifestos_cifake": 0,
+  "hashes_em_manifestos_cifake": 0,
+  "comparacao_perceptual": {
+    "cobertura": {
+      "data/preparados/cifake/manifest.csv": {
+        "linhas": 300,
+        "dhash": 300
+      },
+      "data/preparados/cifake_teste_independente/manifest.csv": {
+        "linhas": 120,
+        "dhash": 120
+      },
+      "resultados/categorias/manifesto.csv": {
+        "linhas": 35970,
+        "dhash": 35970
+      }
+    },
+    "referencias_unicas": 35983,
+    "erros": [],
+    "pares": {}
+  },
+  "folhas_cegas": 8,
+  "seed_revisao": 42
+}

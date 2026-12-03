@@ -4,7 +4,7 @@
 
 ## Contexto do projeto
 
-Projeto acadêmico de Segurança da Informação que investiga a detecção de imagens sintéticas e a sensibilidade dos classificadores a transformações digitais. O estudo usa imagens JPEG de 32 × 32 pixels do **CIFAKE**. O MVP selecionou automóveis de passeio por revisão humana. O experimento multicategoria usa as categorias automóvel, avião e cervo inferidas pelo nome do arquivo.
+Projeto acadêmico de Segurança da Informação que investiga a detecção de imagens sintéticas e a sensibilidade dos classificadores a transformações digitais. O ajuste usa imagens JPEG de 32 × 32 pixels do **CIFAKE**. O MVP selecionou automóveis de passeio por revisão humana. O experimento multicategoria usa as categorias automóvel, avião e cervo inferidas pelo nome do arquivo. A avaliação externa reutiliza originais do **GenImage SD 1.4** para medir a transferência dos modelos congelados entre datasets e escalas espaciais.
 
 ## Objetivo e pergunta de pesquisa
 
@@ -337,6 +337,39 @@ python -m controle_cor.comparacao
 
 A amostra usa 12 imagens por classe em cada categoria e partição. Suas tabelas e figuras ficam em `.cache/controle_cor/comparacao_amostra/`. Se necessário, o primeiro comando também prepara a referência RGB para as duas execuções. A execução completa alinha os IDs com o manifesto, calcula cinza menos RGB e usa 10.000 reamostragens pareadas de imagens de teste, estratificadas por classe em cada categoria. Os sete cenários de cada imagem são reamostrados juntos. A [síntese](../resultados/controle_cor/comparacao/sintese.md) e o [relatório](../resultados/controle_cor/comparacao/relatorio.json) documentam as comparações principais, as médias entre categorias, as diferenças em relação ao RGB publicado e a procedência dos artefatos. Os intervalos são exploratórios, sem correção para múltiplas comparações, e condicionais aos modelos treinados.
 
+## Fase 4 · Avaliação externa (etapa 10)
+
+### Entradas locais e amostra definitiva
+
+O perfil histórico `smoke` preservou 400 originais GenImage em `data/prepared/smoke/originals/` e seus metadados em `data/prepared/smoke/manifest.csv`. A revisão do espelho Arrow é `3f4b9f921a673be09a93b335ed728cea0c6ecf33`. A etapa 10.1 auditou os arquivos e produziu folhas cegas locais na investigação de cotas semânticas. A decisão posterior da 10.1B foi avaliar o conjunto disponível com balanceamento por classe e partição, sem cotas semânticas. Entraram 278 arquivos de `train` e 78 de `val`, metade REAL e metade FAKE em cada grupo. Todos servem apenas para avaliação. O filtro exige pelo menos 256 pixels nos dois eixos, e o sorteio dos FAKE usa seed 42 por partição. [Histórico GenImage](historico_genimage.md) · [Auditoria e decisão](../avaliacao_externa/README.md) · [Excluídos](../resultados/avaliacao_externa/exclusoes_10_1b.csv)
+
+Use o [manifesto definitivo](../resultados/avaliacao_externa/manifesto.csv), cujo SHA-256 é `07f215769fa3d65f7c2f25c2b2b1c837e9e2fb512dd2d51aeb016dd0bf9f674f`. As imagens externas são lidas nos caminhos relativos à raiz registrados no manifesto. A execução verifica formato, dimensões e SHA-256 de cada original. Cada um dos cinco arquivos `*__espacial_aumentado.joblib` em `models/controle_cor/` tem um par RGB em `models/controle_cor/referencia_rgb/`. Os relatórios da etapa 8 fixam hashes, ordem dos atributos, classes, parâmetros e versões. O ambiente verificado usou Python 3.12.6, NumPy 2.5.5, SciPy 1.18.1, Pillow 11.3.0, codec JPEG 8.0, scikit-learn 1.9.1 e joblib 1.6.0. [Inventário de modelos](../resultados/avaliacao_externa/modelos.csv) · [Relatório de inferência](../resultados/avaliacao_externa/experimento/relatorio.json)
+
+### Condições, análise e saídas
+
+A aplica orientação EXIF, RGB, recorte central quadrado e Lanczos para 32 × 32. B acrescenta JPEG 95 em memória, com `subsampling=0`, `optimize=False` e `progressive=False`. C extrai da imagem inteira orientada e D extrai dos pixels do recorte central, ambas em resolução nativa. As duas condições nativas usam somente o cenário base. A e B usam a base mais os seis cenários históricos, sempre partindo independentemente da respectiva base. A e D usam a mesma caixa geométrica central. A discretização de D na grade original e o suporte do Lanczos de A preservam a região de origem aproximadamente, com diferenças de amostragem nas bordas. Os extratores espaciais usam uma opção explícita para resolução nativa. O padrão de 32 × 32 e as fórmulas e ordem de atributos do treino se mantêm. [Protocolo fixado antes da primeira predição](../avaliacao_externa/protocolo_10_2.md)
+
+As duas matrizes `[356, 16, 40]` e `[356, 16, 13]` ficam em `data/derivados/avaliacao_externa/caracteristicas.npz`, com o eixo de 16 combinações e os IDs registrados. A inferência usa a regra original de argmax com empate em REAL e grava 56.960 predições. A análise produz 480 linhas de métricas e confusões, 60 resumos de robustez, 96 contrastes com IC bootstrap pareado, distribuições de atributos e transições de erros. Os recortes completo, `val` e `train` são reportados separadamente. Os dez modelos são avaliados em todos os recortes, com prioridade interpretativa aos quatro generalistas e sem análise dos especialistas por categoria externa. [Predições](../resultados/avaliacao_externa/experimento/predicoes.csv) · [Métricas](../resultados/avaliacao_externa/experimento/metricas.csv) · [Análise](../resultados/avaliacao_externa/experimento/analise/) · [Validação](../resultados/avaliacao_externa/experimento/validacao.json)
+
+### Como reproduzir
+
+Os comandos abaixo usam as entradas locais conferidas e um destino novo dentro da área ignorada. A execução reduzida usa um diretório temporário. A execução completa valida manifesto e modelos, extrai os atributos e recalcula as métricas a partir das predições gravadas. O comando de análise usa essas saídas e os resultados históricos do controle de cor. Os NPZs CIFAKE em `data/derivados/controle_cor/` e em sua subpasta `referencia_rgb/` permitem reproduzir a comparação de atributos quando disponíveis e íntegros.
+
+```powershell
+.\.venv\Scripts\python.exe -m avaliacao_externa.experimento --smoke
+$reproExterna = "data/derivados/avaliacao_externa/reproducao_10_4"
+.\.venv\Scripts\python.exe -m avaliacao_externa.experimento --saida "$reproExterna/resultados" --derivados "$reproExterna/matrizes"
+.\.venv\Scripts\python.exe -m avaliacao_externa.comparacao --origem "$reproExterna/resultados"
+```
+
+Sem argumentos de destino, os relatórios, CSVs e seis figuras são gravados em `resultados/avaliacao_externa/experimento/`, com a etapa estatística em `analise/`. Os comandos de inferência e análise recusam destinos existentes. Leia os resultados já produzidos diretamente nos arquivos. A reconstrução da auditoria 10.1 e da seleção 10.1B é independente da reprodução da inferência sobre o manifesto consolidado. [Entradas e comandos por etapa](../avaliacao_externa/README.md)
+
+### Contagens e limites de interpretação
+
+As fases do CIFAKE registram dez configurações ajustadas no MVP, 50 ajustes principais e 90 das curvas no multicategoria, e cinco ajustes cinza mais cinco reconstruções RGB no controle de cor. A avaliação externa reutiliza esses dez últimos artefatos e acrescenta zero ajustes. No MVP, as 8.400 predições citadas referem-se ao teste independente. As 313.950 por representação do controle de cor cobrem validação e teste. As 56.960 externas cobrem apenas o experimento final com as 356 imagens, sem incluir as 640 predições da execução reduzida.
+
+O recorte GenImage resulta de streaming histórico com probabilidades desiguais de inclusão, amostra pequena e conteúdo sem controle semântico entre classes. Os REAL são JPEGs de dimensões variáveis e os FAKE são PNGs de 512 × 512 do mesmo gerador usado no CIFAKE. A recompressão em B preserva a influência de artefatos históricos. A ausência de coincidências por SHA-256 ou pares suspeitos por dHash limita a sobreposição detectada, sem garantir independência absoluta. As comparações entre datasets são descritivas e não pareadas. O CIFAKE dá pesos iguais às categorias, e o GenImage agrega as imagens de cada recorte. Os intervalos são condicionais à amostra e aos modelos e exploratórios, sem correção para múltiplas comparações. Os modelos foram treinados exclusivamente em 32 × 32 e as condições nativas avaliam transferência de escala sem ajuste específico. Outros geradores permanecem fora da avaliação. [Discussão integrada](sintese_final.md#discussão-integrada)
+
 ## Instalação e dependências
 
 Na raiz do projeto, com Python 3.12 e PowerShell:
@@ -392,6 +425,7 @@ melhorias/                 aumento, espectro ampliado e avaliação independente
 preparacao_independente/   candidatos, revisão e finalização
 analise_resultados/        consolidação, ablação e bootstrap
 categorias/                experimento multicategoria: seleção, extração, treino e figuras
+avaliacao_externa/         auditoria, inferência congelada e análise estatística do GenImage
 testes/                    testes automatizados
 resultados/                resultados e relatórios por etapa
 documentacao/              histórico GenImage
@@ -404,7 +438,7 @@ data/                      documentação, manifestos e dados locais
 .\.venv\Scripts\python.exe -m unittest discover -s testes -v
 ```
 
-Na revisão da etapa 7.1, 55 testes passaram. Na consolidação final, **76 testes passaram** em Python 3.12.6 com as dependências fixadas no repositório. A suíte completa também usa os dois manifestos e os JPEGs preparados do MVP nos caminhos acima. Os testes cobrem processamento, características, partições, integridade, métricas e bootstrap. Alguns ajustam classificadores pequenos em diretórios temporários.
+Na revisão da etapa 7.1, 55 testes passaram. Na consolidação do controle de cor, passaram 76. Na consolidação externa, **83 testes passaram** em Python 3.12.6, com `pip check` e `git diff --check` sem erros. A suíte completa também usa os dois manifestos e os JPEGs preparados do MVP nos caminhos acima. Os testes cobrem processamento, características, partições, integridade, métricas e bootstrap. Alguns ajustam classificadores pequenos em diretórios temporários.
 
 ## Limitações do MVP original
 
@@ -413,7 +447,7 @@ O MVP treina com 210 imagens e usa uma validação exploratória de 30. O teste 
 ## Trabalhos futuros
 
 - Estender o experimento multicategoria a outras classes do CIFAKE e a outros geradores.
-- Investigar Late Fusion, transformações não utilizadas no treinamento e imagens de maior resolução.
+- Investigar Late Fusion, transformações não utilizadas no treinamento e amostras externas maiores com controle de conteúdo, formato e resolução.
 
 ## Referências
 

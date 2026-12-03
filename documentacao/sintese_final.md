@@ -9,8 +9,9 @@ As perguntas de pesquisa foram:
 1. Como as representações espacial, espectral e híbrida se comportam sob as transformações avaliadas? Em que condições o aumento de dados melhora o desempenho?
 2. Quanto desempenho os especialistas perdem ao mudar de categoria? Como os generalistas e os tamanhos de treino se comparam?
 3. Como os resultados mudam ao trocar 40 atributos espaciais RGB por 13 atributos de luminância, sob os mesmos regimes de treino e teste?
+4. Como esses modelos congelados se comportam no GenImage ao mudar o dataset e a escala espacial da extração?
 
-## Metodologia das três fases
+## Metodologia das quatro fases
 
 A investigação começou com o GenImage. A amostra exploratória revelou diferenças de formato e resolução entre as classes, e a associação entre índices sintéticos e categorias permaneceu incerta. O protocolo definitivo adotou o CIFAKE v3. As imagens REAL vêm do CIFAR-10 e as FAKE, do Stable Diffusion 1.4. Ambas são JPEGs de 32 × 32 pixels. [Histórico GenImage](historico_genimage.md) · [CIFAKE oficial](https://github.com/jordan-bird/CIFAKE-Real-and-AI-Generated-Synthetic-Images) · [Dados, montagem e atribuições](../data/README.md)
 
@@ -19,6 +20,16 @@ A investigação começou com o GenImage. A amostra exploratória revelou difere
 | MVP original | 420 automóveis selecionados por revisão humana após priorização com ResNet-20. Treino 210, validação 30, teste inicial 60 e teste independente 120, com cotas iguais entre REAL e FAKE. | Cinco representações de 40, 3, 8, 43 e 48 atributos, cobrindo espacial, espectral e híbridas, com e sem aumento. Dez Random Forest. |
 | Ampliação multicategoria | 35.970 imagens de automóvel, avião e cervo. Treino 27.000, validação 3.000 e teste 5.970. O treino e a validação são balanceados por categoria e classe. O teste contém 2.976 REAL e 2.994 FAKE. | As mesmas dez configurações em cinco regimes principais e nove subconjuntos das curvas. São 50 ajustes principais e 90 de curva. |
 | Controle de cor | Reutilização integral do manifesto, das partições e dos cinco regimes principais da ampliação. | Cinco Random Forest com 13 atributos de luminância e cinco ajustes RGB de 40 atributos para reconstruir a referência. Todos com aumento. |
+
+### Quarta fase · Avaliação externa
+
+Foram recuperados 400 originais da amostra histórica por streaming do GenImage SD 1.4, revisão `3f4b9f921a673be09a93b335ed728cea0c6ecf33` do espelho Arrow. A seleção reteve 356 imagens com pelo menos 256 pixels em ambos os eixos. Ficaram 139 REAL e 139 FAKE de `train`, mais 39 REAL e 39 FAKE de `val`. Ambas as partições foram usadas exclusivamente para avaliação. Entraram todos os REAL elegíveis e os FAKE foram sorteados dentro de cada partição com seed 42. O conteúdo variou sem controle semântico entre as classes. As 178 REAL do ImageNet são JPEGs de 303 a 1.501 pixels de largura e de 265 a 2.254 de altura. As 178 FAKE são PNGs de 512 × 512, produzidas pelo mesmo Stable Diffusion 1.4 do CIFAKE. [Histórico da aquisição](historico_genimage.md) · [Manifesto definitivo](../resultados/avaliacao_externa/manifesto.csv) · [Distribuição por resolução](../resultados/avaliacao_externa/resolucoes_10_1b.csv)
+
+Foram reutilizados os dez modelos espaciais aumentados congelados da fase 3, cinco RGB e cinco em luminância, sem ajuste adicional. As quatro condições aplicaram orientação EXIF e conversão RGB. **A** usa o quadrado central reduzido a 32 × 32 com Lanczos e é a referência. **B** acrescenta JPEG 95 em memória, com 4:4:4 e opções de codificação fixas. **C** extrai os atributos da imagem inteira em resolução nativa. **D** extrai os atributos do quadrado central na grade nativa, preservando seus pixels. A e B têm sete cenários cada, incluindo base, JPEG 75 e 30, resize 32→24→32 e 32→16→32 e blur com sigma 0,5 e 1,0. Cada cenário parte da respectiva base. C e D têm somente o cenário base. A ordem e as fórmulas dos 40 atributos RGB e dos 13 em luminância são as mesmas do treino. [Protocolo externo](../avaliacao_externa/protocolo_10_2.md) · [Dimensões efetivas](../resultados/avaliacao_externa/experimento/dimensoes.csv)
+
+As 16 combinações por imagem produziram 5.696 vetores por representação e 56.960 predições individuais. Foram calculados F1 com FAKE positiva, acurácia, precisão, recall, especificidade, AUC e matrizes de confusão, na amostra completa e em cada partição. Para A e B também foram calculados média, pior F1 e queda em relação à base nos cenários transformados. O bootstrap usou 10.000 reamostragens pareadas por imagem, seed 42 e intervalos percentis de 95% das diferenças. A estratificação foi por classe e partição na amostra completa e por classe dentro de cada partição. [Relatório de inferência](../resultados/avaliacao_externa/experimento/relatorio.json) · [Relatório estatístico](../resultados/avaliacao_externa/experimento/analise/relatorio.json)
+
+### Métricas e protocolo das três fases no CIFAKE
 
 Os cenários foram original, JPEG 75 e 30, resize 32→24→32 e 32→16→32, e blur gaussiano com sigma 0,5 e 1,0. Cada cenário parte da imagem original. Com aumento, entram no treino os sete cenários de cada imagem de origem. As florestas usam os mesmos hiperparâmetros, incluindo 300 árvores, profundidade máxima 6 e seed 42. FAKE é a classe positiva. O resultado principal é a média simples do F1 nos seis cenários transformados. As tabelas também registram o F1 original e o pior F1 transformado, acurácia, precisão, recall, especificidade e contagens de confusão. As fases 2 e 3 também registram AUC.
 
@@ -104,6 +115,39 @@ A maior perda ocorreu no generalista completo em cervo, **−25,56 p.p.** (−27
 
 [Agregados](../resultados/controle_cor/comparacao/agregados.csv) · [15 comparações e ICs](../resultados/controle_cor/comparacao/comparacoes_pareadas.csv) · [Confusões e métricas](../resultados/controle_cor/comparacao/metricas_cenario.csv) · [Reconciliação RGB](../resultados/controle_cor/comparacao/reconciliacao_rgb.csv) · [Relatório](../resultados/controle_cor/comparacao/relatorio.json)
 
+## Resultados da avaliação externa
+
+O F1 base dos quatro generalistas foi menor em todas as condições externas do que no teste CIFAKE. A comparação é descritiva e sem pareamento entre datasets. O CIFAKE dá peso igual às três categorias, e o GenImage usa uma estimativa conjunta por recorte, sem controle de categorias.
+
+| Generalista | CIFAKE base | GenImage A | B | C | D | D menos A, p.p. [IC 95%] |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Completo RGB | 0,7811 | 0,4058 | 0,4044 | 0,5640 | 0,5673 | +16,15 [+9,25 a +23,35] |
+| Completo cinza | 0,8067 | 0,6247 | 0,6087 | 0,3526 | 0,3481 | −27,66 [−34,85 a −20,60] |
+| Balanceado RGB | 0,7741 | 0,3806 | 0,3969 | 0,5217 | 0,5169 | +13,63 [+6,31 a +20,70] |
+| Balanceado cinza | 0,8247 | 0,6897 | 0,6925 | 0,3446 | 0,3394 | −35,03 [−41,91 a −28,23] |
+
+A direção de D menos A se repetiu em `val` e `train` para os quatro generalistas. O F1 do RGB aumentou em C e D, enquanto o de luminância caiu. A mudança de A para D reduziu falsos negativos para RGB, com aumento de falsos positivos. Em luminância, os falsos positivos diminuíram e os falsos negativos aumentaram.
+
+| Generalista | Recall A → D | Especificidade A → D | FP A → D | FN A → D |
+| --- | ---: | ---: | ---: | ---: |
+| Completo RGB | 31,46% → 54,49% | 76,40% → 62,36% | 42 → 67 | 122 → 81 |
+| Completo cinza | 69,66% → 30,90% | 46,63% → 53,37% | 95 → 83 | 54 → 123 |
+| Balanceado RGB | 28,65% → 47,19% | 78,09% → 64,61% | 39 → 63 | 127 → 94 |
+| Balanceado cinza | 84,27% → 31,46% | 39,89% → 46,07% | 107 → 96 | 28 → 122 |
+
+Na base, B menos A variou de −1,60 a +1,63 p.p. e D menos C, de −0,52 a +0,33 p.p. Os oito intervalos incluíram zero. A análise não definiu margem nem aplicou teste de equivalência. As médias transformadas ficaram abaixo do F1 base em seis dos oito pares de generalista e condição. O balanceado RGB obteve média superior à base em A e B. A tabela compara a média sobre os mesmos seis cenários.
+
+| Generalista | CIFAKE transformado | GenImage A transformado | GenImage B transformado |
+| --- | ---: | ---: | ---: |
+| Completo RGB | 0,7767 | 0,3870 | 0,3877 |
+| Completo cinza | 0,7006 | 0,3590 | 0,3620 |
+| Balanceado RGB | 0,7655 | 0,4149 | 0,4094 |
+| Balanceado cinza | 0,7015 | 0,4217 | 0,4213 |
+
+Na luminância, a mediana da variância do Laplaciano passou de 0,0720 em A para 0,0180 em C e 0,0188 em D. A mediana da diferença horizontal entre vizinhos passou de 0,0711 para 0,0309 e 0,0315, respectivamente. As referências base de 27.000 imagens de treino do CIFAKE foram 0,0367 e 0,0468. Os deslocamentos foram descritos com quartis e diferenças pareadas, sem uso para ajustar os modelos. Os seis especialistas entram como análise complementar agregada, sem interpretação por categoria semântica.
+
+[Todos os modelos e partições](../resultados/avaliacao_externa/experimento/analise/sintese.md) · [Métricas e confusões](../resultados/avaliacao_externa/experimento/metricas.csv) · [Robustez](../resultados/avaliacao_externa/experimento/robustez.csv) · [Bootstrap](../resultados/avaliacao_externa/experimento/analise/bootstrap.csv) · [Distribuições](../resultados/avaliacao_externa/experimento/analise/distribuicoes_atributos.csv) · [Diferenças pareadas de atributos](../resultados/avaliacao_externa/experimento/analise/deltas_atributos.csv) · [Comparação com o CIFAKE](../resultados/avaliacao_externa/experimento/analise/cifake_genimage.csv)
+
 ## Discussão integrada
 
 O aumento de dados foi especialmente importante para as características espectrais nas transformações avaliadas. O espacial aumentado e os híbridos aumentados tiveram F1 próximo no teste independente do MVP. A ampliação mostrou que essa proximidade pode variar na transferência, e que aumentar a amostra em uma categoria traz ganhos menores depois dos primeiros pontos das curvas.
@@ -112,20 +156,29 @@ O desempenho intermediário dos generalistas RGB mostra um compromisso observáv
 
 As matrizes de confusão tornam o custo das mudanças visível. Falsos positivos podem contestar imagens reais. Falsos negativos podem deixar passar imagens sintéticas. Alterações em F1 podem combinar mudanças em sentidos opostos nesses erros. As importâncias por impureza são descritivas e dependem da representação e do conjunto usado para o ajuste.
 
+A avaliação externa estende as questões de robustez, transferência de categoria e representação a outro conjunto de dados e a outra escala espacial. O efeito de trocar RGB por luminância mudou de sinal entre A/B e C/D no cenário base desta amostra. As mudanças nas diferenças entre vizinhos e no Laplaciano são compatíveis com um deslocamento da distribuição dos atributos em relação ao treino. Os dados não identificam um atributo causal para a mudança de desempenho. A diferença entre CIFAKE e GenImage também envolve conteúdo, procedência das imagens reais, compressão histórica, processo de geração e ponderação das categorias. Os resultados em cada escala são específicos aos modelos, ao pré-processamento e à amostra avaliados.
+
+A comparação A–D mantém aproximadamente a mesma região de origem. O Lanczos de A pode usar pixels vizinhos além da borda geométrica do recorte de D. Uma borda a meio pixel é resolvida em D pela posição dos centros dos pixels. Essa diferença de amostragem limita o isolamento da operação de redimensionar. C também altera o enquadramento frente a A.
+
 ## Limitações
 
-- A avaliação de classificação cobre apenas três categorias de um conjunto, CIFAKE v3, com Stable Diffusion 1.4 como único gerador. A resolução é de 32 × 32 pixels e os JPEGs já têm compressão histórica.
+- As três primeiras fases cobrem três categorias do CIFAKE v3, com JPEGs de 32 × 32 e compressão histórica. As quatro fases experimentais usam Stable Diffusion 1.4 como único gerador sintético avaliado.
 - O teste independente do MVP pertence ao mesmo conjunto de dados. O MVP tem treino pequeno e validação exploratória de 30 imagens, reutilizada durante o desenvolvimento. A fase multicategoria sobrepõe 407 imagens do MVP e o controle de cor reutiliza suas partições integralmente.
 - Os sufixos têm confirmação visual amostral, e o dHash pode deixar passar duplicatas perceptuais. Os pares suspeitos entre treino e validação e dentro do teste podem introduzir dependência adicional.
-- As avaliações usam os mesmos seis cenários de transformação do aumento. O protocolo não avaliou transformações inéditas, datasets externos nem outros geradores.
+- A robustez foi avaliada nas mesmas seis transformações do aumento. Os testes de transformações inéditas e de outros geradores continuam em aberto.
 - O bootstrap é condicional aos modelos ajustados e às imagens disponíveis. As comparações são exploratórias e sem correção para múltiplas comparações. Os intervalos não incorporam variação por novos treinos ou novos recortes.
 - A troca de 40 atributos RGB por 13 de luminância muda a informação cromática e a dimensionalidade simultaneamente. O desenho não isola o efeito causal da cor. A referência RGB reconstruída reproduziu métricas publicadas e a identidade individual das predições originais permanece sem verificação.
+- O streaming histórico do GenImage teve probabilidades desiguais de inclusão. O recorte externo é pequeno, sem controle semântico entre REAL e FAKE e sem representatividade garantida de todo o dataset.
+- No GenImage, os REAL têm dimensões variáveis e compressão JPEG anterior, enquanto os FAKE são PNGs de 512 × 512. A recompressão padronizada em B preserva a influência dos artefatos anteriores. As verificações por ID, SHA-256 e dHash limitam a sobreposição detectável, sem garantir independência absoluta.
+- A comparação entre datasets é descritiva e não pareada, com pesos iguais às categorias no CIFAKE e agregação conjunta de imagens no GenImage. O treino usou apenas atributos de 32 × 32. A extração nativa é uma avaliação fora da escala de treinamento, sem ajuste específico para essa escala.
 
 ## Conclusões e trabalhos futuros
 
 No CIFAKE e sob as transformações testadas, o aumento de dados melhorou substancialmente a robustez dos modelos puramente espectrais, com variação por categoria e representação. Os híbridos não mostraram vantagem consistente sobre o espacial aumentado. O treino multicategoria deu desempenho intermediário no RGB, enquanto a transferência dos especialistas permaneceu limitada. A representação em cinza melhorou várias transferências, com perda média na própria categoria e nos dois generalistas sob transformação.
 
-Trabalhos futuros incluem avaliação externa por dataset e gerador, transformações inéditas, amostras em maior resolução, novas sementes para as curvas e agrupamento de imagens perceptualmente próximas. Um estudo específico de cor pode igualar dimensões ou controlar a seleção de atributos. Outra linha é avaliar Late Fusion sob um protocolo próprio.
+A avaliação externa acrescentou 356 imagens e 56.960 predições, sem novos ajustes. O desempenho dos generalistas ficou abaixo do CIFAKE em todas as condições externas. Na mesma região central aproximada, passar de 32 × 32 à extração nativa favoreceu o F1 dos generalistas RGB e prejudicou o dos generalistas em luminância nesta amostra.
+
+Trabalhos futuros incluem outros datasets e geradores, transformações inéditas, recortes externos maiores com controle de conteúdo e formato, novas sementes para as curvas e agrupamento de imagens perceptualmente próximas. Um estudo específico de cor pode igualar dimensões ou controlar a seleção de atributos. Outra linha é avaliar Late Fusion sob um protocolo próprio.
 
 ## Referências e material de apoio
 
