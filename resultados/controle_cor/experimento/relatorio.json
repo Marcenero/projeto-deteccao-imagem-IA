@@ -1,0 +1,306 @@
+{
+  "manifesto_sha256": "6764b9cd841501a5088def1566ae2f2bd449e30160c9a806d26e549cb89f6eb4",
+  "caracteristicas_sha256": "9b77456f9cce74180638ca0da82ea33665c62336ae0fb44eedaab79903f0fabe",
+  "relatorio_extracao_sha256": "4fbff414b06724cafe32d877285fb9c2a5324b0be16df82707e16688ba7c2bd6",
+  "forma_caracteristicas": [
+    35970,
+    7,
+    13
+  ],
+  "estado": "concluido",
+  "configuracao": "espacial_aumentado",
+  "representacao": "espacial_cinza",
+  "configuracao_conjuntos": {
+    "descricao": "Todas as imagens de cada categoria do CIFAKE, selecionadas pelo sufixo do nome do arquivo",
+    "seed": 42,
+    "indices_cifar10": {
+      "aviao": 0,
+      "automovel": 1,
+      "cervo": 4
+    },
+    "validacao_por_classe": 500,
+    "limiar_dhash": 3,
+    "generalista_balanceado_por_classe": 1500,
+    "curva_aprendizado_por_classe": [
+      105,
+      450,
+      1500
+    ],
+    "reamostragens_bootstrap": 10000,
+    "metrica_principal": "f1_medio_transformados"
+  },
+  "hiperparametros": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "min_samples_split": 4,
+    "min_samples_leaf": 2,
+    "max_features": 1.0,
+    "criterion": "gini",
+    "bootstrap": true,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "cenarios": [
+    "original",
+    "jpeg_75",
+    "jpeg_30",
+    "resize_75",
+    "resize_50",
+    "blur_05",
+    "blur_10"
+  ],
+  "nomes": [
+    "media_intensidade",
+    "desvio_intensidade",
+    "hist_intensidade_0",
+    "hist_intensidade_1",
+    "hist_intensidade_2",
+    "hist_intensidade_3",
+    "hist_intensidade_4",
+    "hist_intensidade_5",
+    "hist_intensidade_6",
+    "hist_intensidade_7",
+    "dif_horizontal",
+    "dif_vertical",
+    "variancia_laplaciano"
+  ],
+  "classe_positiva": "FAKE",
+  "regra_decisao": "argmax das probabilidades; empate favorece REAL",
+  "metrica_principal": "f1_medio_transformados",
+  "amostra_por_grupo": null,
+  "protocolo": "Exploratório. Transformações agrupadas por imagem. Importância por impureza.",
+  "modelos": {
+    "especialista_automovel": {
+      "arquivo": "models/controle_cor/especialista_automovel__espacial_aumentado.joblib",
+      "sha256": "db2fc15bbae30d46c99f6f6c4e9b26d25306c31a71c41d393d08521cf160da01",
+      "imagens_treino": 9000,
+      "instancias_treino": 63000,
+      "ids_treino_sha256": "4c286783cbd842a3547f2b1adad8d055c423701421e28d9f59e33224d1e863c4",
+      "caracteristicas": [
+        "media_intensidade",
+        "desvio_intensidade",
+        "hist_intensidade_0",
+        "hist_intensidade_1",
+        "hist_intensidade_2",
+        "hist_intensidade_3",
+        "hist_intensidade_4",
+        "hist_intensidade_5",
+        "hist_intensidade_6",
+        "hist_intensidade_7",
+        "dif_horizontal",
+        "dif_vertical",
+        "variancia_laplaciano"
+      ],
+      "tempo_treino_segundos": 9.532152100000076,
+      "contagem_por_categoria": {
+        "automovel": {
+          "real": 4500,
+          "fake": 4500
+        },
+        "aviao": {
+          "real": 0,
+          "fake": 0
+        },
+        "cervo": {
+          "real": 0,
+          "fake": 0
+        }
+      }
+    },
+    "especialista_aviao": {
+      "arquivo": "models/controle_cor/especialista_aviao__espacial_aumentado.joblib",
+      "sha256": "47ab2bbcee41d63465bb33cb1679d7b8f3816791a55984caad79f3d964e25e5a",
+      "imagens_treino": 9000,
+      "instancias_treino": 63000,
+      "ids_treino_sha256": "e56dbc5d4bbbad11db2857a9f5557773401855858b00c82fcb2d638bf0b83ef0",
+      "caracteristicas": [
+        "media_intensidade",
+        "desvio_intensidade",
+        "hist_intensidade_0",
+        "hist_intensidade_1",
+        "hist_intensidade_2",
+        "hist_intensidade_3",
+        "hist_intensidade_4",
+        "hist_intensidade_5",
+        "hist_intensidade_6",
+        "hist_intensidade_7",
+        "dif_horizontal",
+        "dif_vertical",
+        "variancia_laplaciano"
+      ],
+      "tempo_treino_segundos": 9.728434099999959,
+      "contagem_por_categoria": {
+        "automovel": {
+          "real": 0,
+          "fake": 0
+        },
+        "aviao": {
+          "real": 4500,
+          "fake": 4500
+        },
+        "cervo": {
+          "real": 0,
+          "fake": 0
+        }
+      }
+    },
+    "especialista_cervo": {
+      "arquivo": "models/controle_cor/especialista_cervo__espacial_aumentado.joblib",
+      "sha256": "dbffc528c8459758bf62d4afbba73798fba41fd098903caf6d3686ed114915ac",
+      "imagens_treino": 9000,
+      "instancias_treino": 63000,
+      "ids_treino_sha256": "52583fed397141979c237897046b54f5b7bbd4feca486fef8d3b99dc556069b7",
+      "caracteristicas": [
+        "media_intensidade",
+        "desvio_intensidade",
+        "hist_intensidade_0",
+        "hist_intensidade_1",
+        "hist_intensidade_2",
+        "hist_intensidade_3",
+        "hist_intensidade_4",
+        "hist_intensidade_5",
+        "hist_intensidade_6",
+        "hist_intensidade_7",
+        "dif_horizontal",
+        "dif_vertical",
+        "variancia_laplaciano"
+      ],
+      "tempo_treino_segundos": 11.128501600000163,
+      "contagem_por_categoria": {
+        "automovel": {
+          "real": 0,
+          "fake": 0
+        },
+        "aviao": {
+          "real": 0,
+          "fake": 0
+        },
+        "cervo": {
+          "real": 4500,
+          "fake": 4500
+        }
+      }
+    },
+    "generalista": {
+      "arquivo": "models/controle_cor/generalista__espacial_aumentado.joblib",
+      "sha256": "3a4cee208b4a0abe9c7107889525a6c88e2aea0f8db4f8783b6ca16e2339770d",
+      "imagens_treino": 27000,
+      "instancias_treino": 189000,
+      "ids_treino_sha256": "4dc0fd9562dd461f92888687e1e51e952e4ba1a2b8f502034bc23f6c16f8f78f",
+      "caracteristicas": [
+        "media_intensidade",
+        "desvio_intensidade",
+        "hist_intensidade_0",
+        "hist_intensidade_1",
+        "hist_intensidade_2",
+        "hist_intensidade_3",
+        "hist_intensidade_4",
+        "hist_intensidade_5",
+        "hist_intensidade_6",
+        "hist_intensidade_7",
+        "dif_horizontal",
+        "dif_vertical",
+        "variancia_laplaciano"
+      ],
+      "tempo_treino_segundos": 47.47286789999998,
+      "contagem_por_categoria": {
+        "automovel": {
+          "real": 4500,
+          "fake": 4500
+        },
+        "aviao": {
+          "real": 4500,
+          "fake": 4500
+        },
+        "cervo": {
+          "real": 4500,
+          "fake": 4500
+        }
+      }
+    },
+    "generalista_balanceado": {
+      "arquivo": "models/controle_cor/generalista_balanceado__espacial_aumentado.joblib",
+      "sha256": "d4330ec42d725ddfcf46ab7da464d4542a9a66006e9a18f80b8acac537319900",
+      "imagens_treino": 9000,
+      "instancias_treino": 63000,
+      "ids_treino_sha256": "bc0f2ce19607f454273e59fac477d1b2c5ef73272c77bdaa6d031bf53445b4b2",
+      "caracteristicas": [
+        "media_intensidade",
+        "desvio_intensidade",
+        "hist_intensidade_0",
+        "hist_intensidade_1",
+        "hist_intensidade_2",
+        "hist_intensidade_3",
+        "hist_intensidade_4",
+        "hist_intensidade_5",
+        "hist_intensidade_6",
+        "hist_intensidade_7",
+        "dif_horizontal",
+        "dif_vertical",
+        "variancia_laplaciano"
+      ],
+      "tempo_treino_segundos": 13.236805600000025,
+      "contagem_por_categoria": {
+        "automovel": {
+          "real": 1500,
+          "fake": 1500
+        },
+        "aviao": {
+          "real": 1500,
+          "fake": 1500
+        },
+        "cervo": {
+          "real": 1500,
+          "fake": 1500
+        }
+      }
+    }
+  },
+  "avaliacao": {
+    "automovel/validacao": {
+      "real": 500,
+      "fake": 500
+    },
+    "automovel/teste": {
+      "real": 993,
+      "fake": 999
+    },
+    "aviao/validacao": {
+      "real": 500,
+      "fake": 500
+    },
+    "aviao/teste": {
+      "real": 991,
+      "fake": 995
+    },
+    "cervo/validacao": {
+      "real": 500,
+      "fake": 500
+    },
+    "cervo/teste": {
+      "real": 992,
+      "fake": 1000
+    }
+  },
+  "combinacoes_avaliacao": 210,
+  "predicoes_individuais": 313950,
+  "predicoes": "data/derivados/controle_cor/predicoes.npz",
+  "predicoes_sha256": "88835a8d4b73b7288daf39236b938da3fbb9df10cdf33f8c0c3b2907a323ea1f",
+  "tabelas_sha256": {
+    "importancias.csv": "9e4a0e1d02622a8e42030c9be34e2a241ca69aa423a5ed318efbd21f48d46b67",
+    "metricas_validacao.csv": "81f47933e42840894c779304235f5a80caccc95bf7479909415c03fb024af8db",
+    "resumo_validacao.csv": "f3bcf70e75ba308c7a793136e22e345a8295c8c8ae90b56aad2dd0ab696f3984",
+    "metricas_teste.csv": "e3bf6dbf989a944dbc886b21c33b51ce79fe8187965c635f3d843eacd3a3a271",
+    "resumo_teste.csv": "35fb6211cdac6ec3f96782d7e5767c18cbd502fd230a43258aab3050abd00f7f",
+    "matriz_transferencia.csv": "3651d5b68b5e2da8df12222afd3a6ac3a9aa70a5523156b26dacdbaa820f469e"
+  },
+  "tempo_total_segundos": 97.24992669999983,
+  "versoes": {
+    "python": "3.12.6",
+    "numpy": "2.5.5",
+    "sklearn": "1.9.1",
+    "scipy": "1.18.1",
+    "pillow": "11.3.0",
+    "joblib": "1.6.0"
+  }
+}

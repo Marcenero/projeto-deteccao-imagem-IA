@@ -56,19 +56,20 @@ def com_aumento(config):
     return config.split('_')[1] == 'aumentado'
 
 
-def matriz_treino(X, y, idx, config):
+def matriz_treino(X, y, idx, config, *, atributos=None):
     """Linhas de treino: só o cenário original ou os sete cenários de cada imagem."""
-    cols = colunas(config)
+    cols = colunas(config) if atributos is None else atributos
     if com_aumento(config):
         return X[idx][:, :, cols].reshape(len(idx) * len(CENARIOS), -1), np.repeat(y[idx], len(CENARIOS))
     return X[idx, 0, cols], y[idx]
 
 
-def prever(modelo, X, idx, config):
+def prever(modelo, X, idx, config, *, atributos=None):
     """Probabilidade de FAKE e classe prevista (mesma regra de ``predict``) por imagem e cenário."""
     if list(modelo.classes_) != [0, 1]:
         raise ValueError('Classes inesperadas no modelo')
-    proba = modelo.predict_proba(X[idx][:, :, colunas(config)].reshape(len(idx) * len(CENARIOS), -1))
+    cols = colunas(config) if atributos is None else atributos
+    proba = modelo.predict_proba(X[idx][:, :, cols].reshape(len(idx) * len(CENARIOS), -1))
     forma = (len(idx), len(CENARIOS))
     return proba[:, 1].reshape(forma), proba.argmax(axis=1).reshape(forma).astype(np.int8)
 
