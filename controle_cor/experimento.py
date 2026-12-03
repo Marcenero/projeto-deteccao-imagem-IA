@@ -95,7 +95,8 @@ def _metricas_alvo(info, y, p, classes):
     return linhas, resumo
 
 
-def treinar(X, meta, cfg, params, origem, *, destino, modelos, predicoes, amostra_por_grupo=None, rgb=None):
+def treinar(X, meta, cfg, params, origem, *, destino, modelos, predicoes, amostra_por_grupo=None, rgb=None,
+            nomes=NOMES, representacao='espacial_cinza'):
     inicio = perf_counter()
     for caminho in (destino, modelos, predicoes):
         if caminho.exists():
@@ -148,7 +149,7 @@ def treinar(X, meta, cfg, params, origem, *, destino, modelos, predicoes, amostr
                     'arquivo': caminho.as_posix(), 'sha256': sha_arquivo(caminho),
                     'imagens_treino': len(indices), 'instancias_treino': len(yt),
                     'ids_treino_sha256': hashlib.sha256('\n'.join(ids).encode('utf-8')).hexdigest(),
-                    'caracteristicas': list(NOMES), 'tempo_treino_segundos': tempo,
+                    'caracteristicas': list(nomes), 'tempo_treino_segundos': tempo,
                     'contagem_por_categoria': {
                         c: {'real': int(np.count_nonzero((meta['categoria'][indices] == c) & (y[indices] == 0))),
                             'fake': int(np.count_nonzero((meta['categoria'][indices] == c) & (y[indices] == 1)))}
@@ -156,7 +157,7 @@ def treinar(X, meta, cfg, params, origem, *, destino, modelos, predicoes, amostr
                     },
                 }
                 importancias.extend({'treino': nome, 'configuracao': CONFIGURACAO, 'caracteristica': atributo,
-                                     'importancia': float(valor)} for atributo, valor in zip(NOMES, modelo.feature_importances_))
+                                     'importancia': float(valor)} for atributo, valor in zip(nomes, modelo.feature_importances_))
                 tipo, categoria_treino = descrever_treino(nome)
                 for (c, d), alvo in avaliacao.items():
                     p, classes = prever(modelo, X, alvo, CONFIGURACAO, atributos=ATRIBUTOS)
@@ -185,8 +186,8 @@ def treinar(X, meta, cfg, params, origem, *, destino, modelos, predicoes, amostr
         ]
         for arquivo, dados in tabelas.items():
             escrever_csv(destino / arquivo, dados)
-        relatorio = dict(origem, estado='concluido', configuracao=CONFIGURACAO, representacao='espacial_cinza',
-                         configuracao_conjuntos=cfg, hiperparametros=params, cenarios=list(CENARIOS), nomes=list(NOMES),
+        relatorio = dict(origem, estado='concluido', configuracao=CONFIGURACAO, representacao=representacao,
+                         configuracao_conjuntos=cfg, hiperparametros=params, cenarios=list(CENARIOS), nomes=list(nomes),
                          classe_positiva='FAKE', regra_decisao='argmax das probabilidades; empate favorece REAL',
                          metrica_principal='f1_medio_transformados', amostra_por_grupo=amostra_por_grupo,
                          protocolo='Exploratório. Transformações agrupadas por imagem. Importância por impureza.',

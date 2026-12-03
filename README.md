@@ -318,6 +318,17 @@ A amostra grava saídas em `.cache/controle_cor/experimento_amostra/`. A execuç
 
 O NPZ mantém as chaves do experimento multicategoria `<treino>__espacial_aumentado__<divisão>__<categoria>__p` e `__classe`, com matrizes de imagens por cenário. O sufixo `__p` contém a probabilidade de FAKE. As linhas seguem os IDs em `<categoria>__<divisão>__image_id`, e as colunas seguem `cenarios`. A chave `<categoria>__<divisão>__y` registra os rótulos reais. Para comparações pareadas, confira os conjuntos de IDs e o alinhamento dos cenários entre os dois NPZs.
 
+### Comparação pareada
+
+A etapa 8.3 prioriza as predições RGB originais e, quando elas estão ausentes, usa os modelos originais ou reconstrói os cinco classificadores espaciais aumentados. A reconstrução extrai apenas os 40 atributos espaciais e usa as mesmas máscaras, hiperparâmetros e versões do treino em cinza. Seus modelos e NPZs ficam em subpastas `referencia_rgb/` de `models/controle_cor/` e `data/derivados/controle_cor/`.
+
+```powershell
+python -m controle_cor.comparacao --amostra-por-classe 12
+python -m controle_cor.comparacao
+```
+
+A amostra usa 12 imagens por classe em cada categoria e partição. Suas tabelas e figuras ficam em `.cache/controle_cor/comparacao_amostra/`. Se necessário, o primeiro comando também prepara a referência RGB para as duas execuções. A execução completa alinha os IDs com o manifesto, calcula cinza menos RGB e usa 10.000 reamostragens pareadas de imagens de teste, estratificadas por classe em cada categoria. Os sete cenários de cada imagem são reamostrados juntos. A [síntese](resultados/controle_cor/comparacao/sintese.md) e o [relatório](resultados/controle_cor/comparacao/relatorio.json) documentam as comparações principais, as médias entre categorias, as diferenças em relação ao RGB publicado e a procedência dos artefatos. Os intervalos são exploratórios, sem correção para múltiplas comparações, e condicionais aos modelos treinados.
+
 ## Instalação e dependências
 
 Na raiz do projeto, com Python 3.12 e PowerShell:

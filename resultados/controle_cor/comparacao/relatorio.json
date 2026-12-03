@@ -1,0 +1,242 @@
+{
+  "manifesto_sha256": "6764b9cd841501a5088def1566ae2f2bd449e30160c9a806d26e549cb89f6eb4",
+  "caracteristicas_sha256": "9b77456f9cce74180638ca0da82ea33665c62336ae0fb44eedaab79903f0fabe",
+  "relatorio_extracao_sha256": "4fbff414b06724cafe32d877285fb9c2a5324b0be16df82707e16688ba7c2bd6",
+  "forma_caracteristicas": [
+    35970,
+    7,
+    13
+  ],
+  "configuracao": {
+    "descricao": "Todas as imagens de cada categoria do CIFAKE, selecionadas pelo sufixo do nome do arquivo",
+    "seed": 42,
+    "indices_cifar10": {
+      "aviao": 0,
+      "automovel": 1,
+      "cervo": 4
+    },
+    "validacao_por_classe": 500,
+    "limiar_dhash": 3,
+    "generalista_balanceado_por_classe": 1500,
+    "curva_aprendizado_por_classe": [
+      105,
+      450,
+      1500
+    ],
+    "reamostragens_bootstrap": 10000,
+    "metrica_principal": "f1_medio_transformados"
+  },
+  "hiperparametros": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "min_samples_split": 4,
+    "min_samples_leaf": 2,
+    "max_features": 1.0,
+    "criterion": "gini",
+    "bootstrap": true,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "cenarios": [
+    "original",
+    "jpeg_75",
+    "jpeg_30",
+    "resize_75",
+    "resize_50",
+    "blur_05",
+    "blur_10"
+  ],
+  "referencia_rgb": {
+    "procedencia": "novo_treino_mesmo_ambiente",
+    "predicoes": "data/derivados/controle_cor/referencia_rgb/predicoes.npz",
+    "sha256": "e62ce80821ee3ae97194dc5921b54e025507edcf713d4a82bcb917a4545f7819",
+    "versoes": {
+      "python": "3.12.6",
+      "numpy": "2.5.5",
+      "sklearn": "1.9.1",
+      "scipy": "1.18.1",
+      "pillow": "11.3.0",
+      "joblib": "1.6.0"
+    },
+    "caracteristicas_rgb": {
+      "arquivo": "data/derivados/controle_cor/referencia_rgb/caracteristicas.npz",
+      "sha256": "95082ad9d3a54ddeb72f297028e0db0e0ffa6f12c16de61945079a41356a2154",
+      "forma": [
+        35970,
+        7,
+        40
+      ],
+      "versoes": {
+        "python": "3.12.6",
+        "numpy": "2.5.5",
+        "sklearn": "1.9.1",
+        "scipy": "1.18.1",
+        "pillow": "11.3.0",
+        "joblib": "1.6.0"
+      },
+      "tempo_extracao_segundos": 72.4852251000002
+    },
+    "relatorio_treino_sha256": "26daeb2ca429e68a7f05e9d5f089026ce61fc0364da2f2d1aa03ee16332dabba"
+  },
+  "versoes_rgb_publicado": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "sklearn": "1.9.1",
+    "scipy": "1.17.1",
+    "pillow": "13.0.0",
+    "joblib": "1.6.0"
+  },
+  "versoes_cinza": {
+    "python": "3.12.6",
+    "numpy": "2.5.5",
+    "sklearn": "1.9.1",
+    "scipy": "1.18.1",
+    "pillow": "11.3.0",
+    "joblib": "1.6.0"
+  },
+  "predicoes_cinza_sha256": "88835a8d4b73b7288daf39236b938da3fbb9df10cdf33f8c0c3b2907a323ea1f",
+  "relatorio_cinza_sha256": "6717b5f5c4714b788bebfa095dba5e3ff66346d1f6fe1fe58c9e628ae520ced0",
+  "avaliacao_por_representacao": 313950,
+  "combinacoes": 210,
+  "bootstrap": {
+    "n": 10000,
+    "seed": 42,
+    "ic": "percentis 2,5% e 97,5%",
+    "unidade": "imagem de origem",
+    "estratos": "classe, dentro de categoria",
+    "seed_por_categoria": "[seed, índice da categoria em ordem alfabética]"
+  },
+  "amostra_por_classe": null,
+  "comparacoes_principais": 15,
+  "metrica_principal": "f1_medio_transformados",
+  "sinal": "cinza menos RGB",
+  "agregados": [
+    {
+      "grupo": "especialistas_propria_categoria",
+      "metrica": "f1_original",
+      "rgb": 0.8644355727350828,
+      "cinza": 0.8404574840324521,
+      "diferenca": -0.02397808870263063,
+      "ic_inf": -0.03331211829588239,
+      "ic_sup": -0.014775910617517924
+    },
+    {
+      "grupo": "especialistas_outra_categoria",
+      "metrica": "f1_original",
+      "rgb": 0.3147519219998846,
+      "cinza": 0.4230947079117319,
+      "diferenca": 0.10834278591184732,
+      "ic_inf": 0.09533388323122766,
+      "ic_sup": 0.1213336759794019
+    },
+    {
+      "grupo": "generalista",
+      "metrica": "f1_original",
+      "rgb": 0.781100151767208,
+      "cinza": 0.8067420927120444,
+      "diferenca": 0.025641940944836406,
+      "ic_inf": 0.012177260966585097,
+      "ic_sup": 0.039271853385532914
+    },
+    {
+      "grupo": "generalista_balanceado",
+      "metrica": "f1_original",
+      "rgb": 0.7741074086812875,
+      "cinza": 0.8247441215706969,
+      "diferenca": 0.05063671288940941,
+      "ic_inf": 0.037419900648915747,
+      "ic_sup": 0.06386891826078887
+    },
+    {
+      "grupo": "perda_transferencia",
+      "metrica": "f1_original",
+      "rgb": 0.5496836507351981,
+      "cinza": 0.4173627761207202,
+      "diferenca": -0.1323208746144779,
+      "ic_inf": -0.14780393882547094,
+      "ic_sup": -0.11628552340815175
+    },
+    {
+      "grupo": "especialistas_propria_categoria",
+      "metrica": "f1_medio_transformados",
+      "rgb": 0.8443098589618964,
+      "cinza": 0.7946729500996469,
+      "diferenca": -0.049636908862249474,
+      "ic_inf": -0.057831483739624226,
+      "ic_sup": -0.041570679990029856
+    },
+    {
+      "grupo": "especialistas_outra_categoria",
+      "metrica": "f1_medio_transformados",
+      "rgb": 0.2975182290216443,
+      "cinza": 0.3862702193216477,
+      "diferenca": 0.08875199030000336,
+      "ic_inf": 0.07885397020336611,
+      "ic_sup": 0.09856389074855404
+    },
+    {
+      "grupo": "generalista",
+      "metrica": "f1_medio_transformados",
+      "rgb": 0.7766680081566063,
+      "cinza": 0.7005949053802342,
+      "diferenca": -0.07607310277637214,
+      "ic_inf": -0.0866467858978186,
+      "ic_sup": -0.0653355522240273
+    },
+    {
+      "grupo": "generalista_balanceado",
+      "metrica": "f1_medio_transformados",
+      "rgb": 0.7654823317331068,
+      "cinza": 0.7015298259720654,
+      "diferenca": -0.06395250576104139,
+      "ic_inf": -0.07473898814339325,
+      "ic_sup": -0.05314059461869092
+    },
+    {
+      "grupo": "perda_transferencia",
+      "metrica": "f1_medio_transformados",
+      "rgb": 0.546791629940252,
+      "cinza": 0.4084027307779992,
+      "diferenca": -0.13838889916225278,
+      "ic_inf": -0.15099717861045311,
+      "ic_sup": -0.1257369932595084
+    }
+  ],
+  "agregacao": "Média simples dos pares modelo/categoria em cada grupo.",
+  "limitacoes": [
+    "Comparação exploratória motivada pelos resultados anteriores e sem correção para múltiplas comparações.",
+    "Os ICs são condicionais aos modelos ajustados e às imagens do teste CIFAKE.",
+    "RGB e cinza têm 40 e 13 atributos. A remoção de informação cromática coincide com a mudança de dimensionalidade.",
+    "Cenários da mesma imagem são dependentes e são reamostrados em conjunto.",
+    "A referência RGB foi ajustada novamente no ambiente da etapa 8.2. O RGB publicado foi executado com outras versões de dependências."
+  ],
+  "tempo_analise_segundos": 4.094092399999681,
+  "versoes": {
+    "python": "3.12.6",
+    "numpy": "2.5.5",
+    "sklearn": "1.9.1",
+    "scipy": "1.18.1",
+    "pillow": "11.3.0",
+    "joblib": "1.6.0"
+  },
+  "reconciliacao_rgb": {
+    "max_abs_dif_f1_cenario": 0.0,
+    "max_abs_dif_f1_medio_teste": 0.0,
+    "linhas": 210
+  },
+  "artefatos_sha256": {
+    "agregados.csv": "bc2aaea2c48ae30512efa3d6e99fa0e6e4aa6c973dbaa00805b31ab6743c80e7",
+    "comparacoes_pareadas.csv": "274f1c436ea031cd6f92b26374aa3cc3ebea66d41f36752693764771c8a7a9af",
+    "figuras/01_matrizes_transferencia.png": "729d76ca32094f2543b1dfba01f8dd548c637a3a845065b537700247a1a6fa63",
+    "figuras/02_agregados.png": "19b6285c14120a3c3b95a2db85a57cf8ba35ab29b3e17791950a771b032cd924",
+    "figuras/03_intervalos_pareados.png": "0be49329c05ebba0a9f4a93d6ad652950582937e16752385e3666613190a1d30",
+    "figuras/04_diferencas_por_cenario.png": "5bfab3d04aa31d87ea7f66056ffc8f73acd6060a7686c8ad86f4971cb907e7f5",
+    "figuras/05_recall_especificidade.png": "763a7b6119af5661a80ad51d4fdce862ff9cf8434bdc6fbf2f6e41cb65cd8435",
+    "matriz_transferencia.csv": "4695b56bbdf5c98d7aaa0ad5e47e075d5069ab5a730bbe8dab7d97a3799d1382",
+    "metricas_cenario.csv": "65ba055c27c9f42bf053490d0f98fcc888a257bffe3dc0a71a1b4fff644b88b2",
+    "reconciliacao_rgb.csv": "89808bf267442ddfc36475c0146a64dcaf57a0b154c9a86db0aed062d945c0ef",
+    "resumo.csv": "9dbd95fee7c02ef43e5bc86042057bbe706f55fd4230a66a82b9cf702fc39e58",
+    "sintese.md": "c6c412cda6674271b41331f6dccd9f442950808fae97a875bf6359378c4f65c2"
+  },
+  "tempo_total_segundos": 5.734775200000513
+}

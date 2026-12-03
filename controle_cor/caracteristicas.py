@@ -23,7 +23,7 @@ AMOSTRA = Path('.cache/controle_cor/amostra')
 METADADOS = ('image_id', 'categoria', 'classe', 'particao_original', 'divisao', 'ordem')
 
 
-def vetores(caminho, sha256):
+def vetores(caminho, sha256, extrator=extrair):
     dados = caminho.read_bytes()
     if hashlib.sha256(dados).hexdigest() != sha256:
         raise ValueError(f'SHA-256 divergente: {caminho}')
@@ -31,14 +31,14 @@ def vetores(caminho, sha256):
         imagem = preprocess_cifake(BytesIO(dados))
     except (OSError, ValueError) as erro:
         raise ValueError(f'JPEG inválido: {caminho}: {erro}') from erro
-    X = np.stack([extrair(transformar(imagem, cenario)) for cenario in CENARIOS])
+    X = np.stack([extrator(transformar(imagem, cenario)) for cenario in CENARIOS])
     if not np.isfinite(X).all():
         raise ValueError(f'Vetor não finito: {caminho}')
     return X
 
 
-def _extrair_lote(raiz, linhas):
-    return np.stack([vetores(raiz / r['image_id'], r['sha256']) for r in linhas])
+def _extrair_lote(raiz, linhas, extrator):
+    return np.stack([vetores(raiz / r['image_id'], r['sha256'], extrator) for r in linhas])
 
 
 def _escrever_relatorio(caminho, dados):
@@ -49,7 +49,8 @@ def _escrever_relatorio(caminho, dados):
 
 
 def executar(*, raiz=RAIZ, manifesto=MANIFESTO, selecao=SAIDA / 'selecao.json',
-             saida=ARQUIVO, relatorio=RELATORIO, trabalhadores=4, amostra_por_grupo=None):
+             saida=ARQUIVO, relatorio=RELATORIO, trabalhadores=4, amostra_por_grupo=None,
+             extrator=extrair, nomes=NOMES):
     if amostra_por_grupo is not None and amostra_por_grupo < 1:
         raise ValueError('A amostra por grupo deve ser positiva')
     for caminho in (saida, relatorio):
@@ -64,7 +65,7 @@ def executar(*, raiz=RAIZ, manifesto=MANIFESTO, selecao=SAIDA / 'selecao.json',
         'arquivo': saida.as_posix(),
         'arquivo_sha256': None,
         'forma': None,
-        'nomes': list(NOMES),
+        'nomes': list(nomes),
         'cenarios': list(CENARIOS),
         'transformacoes': PARAMETROS,
         'amostra_por_grupo': amostra_por_grupo,
@@ -94,10 +95,10 @@ def executar(*, raiz=RAIZ, manifesto=MANIFESTO, selecao=SAIDA / 'selecao.json',
             campo: np.array([r[campo] for r in linhas], dtype=np.int64 if campo in ('classe', 'ordem') else str)
             for campo in METADADOS
         }
-        X = np.empty((len(linhas), len(CENARIOS), len(NOMES)), dtype=np.float64)
+        X = np.empty((len(linhas), len(CENARIOS), len(nomes)), dtype=np.float64)
         with Parallel(n_jobs=trabalhadores, return_as='generator') as paralelo:
             lotes = paralelo(
-                delayed(_extrair_lote)(raiz, linhas[i:i + 256]) for i in range(0, len(linhas), 256)
+                delayed(_extrair_lote)(raiz, linhas[i:i + 256], extrator) for i in range(0, len(linhas), 256)
             )
             for i, lote in enumerate(lotes):
                 inicio_lote = i * 256
@@ -112,7 +113,7 @@ def executar(*, raiz=RAIZ, manifesto=MANIFESTO, selecao=SAIDA / 'selecao.json',
     arquivo = saida.open('xb')
     try:
         with arquivo:
-            np.savez_compressed(arquivo, X=X, nomes=NOMES, cenarios=CENARIOS, **metadados)
+            np.savez_compressed(arquivo, X=X, nomes=nomes, cenarios=CENARIOS, **metadados)
         resumo.update(estado='concluido', arquivo_sha256=sha_arquivo(saida),
                       forma=list(X.shape), tempo_segundos=perf_counter() - inicio)
         _escrever_relatorio(relatorio, resumo)
