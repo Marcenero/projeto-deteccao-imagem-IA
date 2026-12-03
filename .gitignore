@@ -1,6 +1,15 @@
 /.venv/
 /venv/
-/data/
+/data/*
+!/data/README.md
+!/data/preparados/
+/data/preparados/*
+!/data/preparados/cifake/
+!/data/preparados/cifake_teste_independente/
+/data/preparados/cifake/*
+/data/preparados/cifake_teste_independente/*
+!/data/preparados/cifake/manifest.csv
+!/data/preparados/cifake_teste_independente/manifest.csv
 /datasets/
 /models/
 /.cache/

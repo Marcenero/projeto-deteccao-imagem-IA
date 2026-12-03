@@ -140,7 +140,9 @@ O segundo arquivo é necessário para a ResNet-20 de priorização. Código e pe
 
 ## Reprodução dos experimentos
 
-O diretório `data/` é ignorado pelo Git. Obtenha a versão 3 do CIFAKE pela fonte indicada e extraia os diretórios oficiais em `data/raw/cifake/`, preservando nomes e bytes. Os CSVs de revisão e os mapas precisam estar disponíveis em `resultados/cifake/` e `resultados/melhorias/teste_independente/`; o manifesto independente também depende do protocolo e das anotações preservadas. A reconstrução é possível com esses arquivos e os dados originais íntegros, mas não há garantia de reprodução byte a byte dos modelos em ambientes ou versões diferentes. Confira os hashes registrados antes de reutilizá-los.
+Os manifestos fixam as 420 imagens e suas partições experimentais. Para reproduzir os experimentos, monte as duas amostras a partir desses manifestos e dos JPEGs da versão 3 do CIFAKE. Esse procedimento preserva as partições e dispensa nova seleção semântica. A publicação dos JPEGs no repositório depende de esclarecer a permissão de redistribuição das imagens REAL. [Dados, montagem e licenças](data/README.md)
+
+Para reconstruir a seleção semântica original, extraia os diretórios oficiais em `data/raw/cifake/`, preservando nomes e bytes. Use os CSVs de revisão e os mapas em `resultados/cifake/` e `resultados/melhorias/teste_independente/`, além do protocolo e das anotações preservadas para a amostra independente. Confira os hashes registrados. A reprodução byte a byte dos modelos pode depender do ambiente e das versões das bibliotecas.
 
 Os comandos abaixo usam `python` para representar o Python do ambiente virtual. **Leia os efeitos antes de executá-los:**
 
@@ -181,7 +183,7 @@ analise_resultados/        consolidação, ablação e bootstrap
 testes/                    testes automatizados
 resultados/                resultados e relatórios por etapa
 documentacao/              histórico GenImage
-data/                      dados locais ignorados pelo Git
+data/                      documentação, manifestos e dados locais
 ```
 
 ## Testes automatizados
