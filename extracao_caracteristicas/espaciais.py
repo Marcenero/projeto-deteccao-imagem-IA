@@ -24,20 +24,31 @@ def rgb_float(imagem):
 def cinza(rgb):
     return rgb @ np.array([0.299, 0.587, 0.114])
 
+def histograma_normalizado(canal):
+    return np.histogram(canal, bins=8, range=(0, 1))[0] / canal.size
+
+def diferencas_medias(pixels):
+    horizontal = np.abs(np.diff(pixels, axis=1)).mean(axis=(0, 1))
+    vertical = np.abs(np.diff(pixels, axis=0)).mean(axis=(0, 1))
+    return horizontal, vertical
+
+def variancia_laplaciano(canal):
+    p = np.pad(canal, 1, mode='edge')
+    lap = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] - 4*canal
+    return lap.var()
+
 def extrair(imagem):
     a = rgb_float(imagem)
     valores = list(a.mean(axis=(0, 1))) + list(a.std(axis=(0, 1)))
     for i in range(3):
-        valores.extend(np.histogram(a[:, :, i], bins=8, range=(0, 1))[0] / 1024)
+        valores.extend(histograma_normalizado(a[:, :, i]))
     for i, j in ((0, 1), (0, 2), (1, 2)):
         x, y = a[:, :, i].ravel(), a[:, :, j].ravel()
         x, y = x - x.mean(), y - y.mean()
         den = np.sqrt(np.dot(x, x) * np.dot(y, y))
         valores.append(float(np.dot(x, y) / den) if den > 1e-24 else 0.0)
-    valores.extend(np.abs(np.diff(a, axis=1)).mean(axis=(0, 1)))
-    valores.extend(np.abs(np.diff(a, axis=0)).mean(axis=(0, 1)))
-    g = cinza(a)
-    p = np.pad(g, 1, mode='edge')
-    lap = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] - 4*g
-    valores.append(lap.var())
+    horizontal, vertical = diferencas_medias(a)
+    valores.extend(horizontal)
+    valores.extend(vertical)
+    valores.append(variancia_laplaciano(cinza(a)))
     return np.asarray(valores, dtype=np.float64)

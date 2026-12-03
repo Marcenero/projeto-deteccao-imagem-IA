@@ -290,6 +290,21 @@ As tabelas completas estão em [resultados/categorias/experimento](resultados/ca
 - A triagem dHash cobre teste contra treino e validação. Uma checagem posterior com o mesmo limiar encontrou 21 pares suspeitos entre treino e validação, envolvendo 19 imagens de validação, e um par suspeito dentro do teste. Esses pares podem afetar a independência da validação e das reamostragens no teste. O dHash é uma triagem e pode deixar passar duplicatas perceptuais.
 - As transformações avaliadas são as mesmas usadas no aumento de dados.
 
+## Controle de cor
+
+A etapa 8.1 extrai 13 características espaciais em escala de cinza para as mesmas imagens e na mesma ordem do manifesto multicategoria. Para cada JPEG, calcula-se o SHA-256 antes da decodificação. As sete transformações são aplicadas em RGB, a partir da imagem original. Cada resultado é convertido para luminância em `float64` pela mesma fórmula usada na extração espectral, `Y = 0,299 R + 0,587 G + 0,114 B`.
+
+O vetor contém média e desvio padrão de intensidade, oito proporções do histograma em intervalos fixos de [0, 1], as médias das diferenças absolutas entre vizinhos horizontais e verticais e a variância do Laplaciano com repetição das bordas. A comparação posterior entre 40 atributos RGB e 13 de luminância será exploratória. A mudança de dimensionalidade e de atributos impede atribuir isoladamente à cor uma eventual diferença de desempenho.
+
+Na raiz do projeto, com o CIFAKE v3 disponível e o ambiente virtual ativo, execute a amostra de duas imagens por categoria, divisão e classe. A execução completa usa todo o manifesto.
+
+```powershell
+python -m controle_cor.caracteristicas --amostra-por-grupo 2
+python -m controle_cor.caracteristicas
+```
+
+A amostra é gravada em `.cache/controle_cor/amostra/`. A extração completa grava a matriz `X` de dimensão `(35970, 7, 13)` em `data/derivados/controle_cor/caracteristicas.npz`, junto com IDs, classes, categorias, partições, ordens e nomes dos cenários e atributos. O [relatório da etapa 8.1](resultados/controle_cor/caracteristicas.json) registra versões, hashes, duração e inconsistências. Saídas já existentes são protegidas. Uma divergência de entrada encerra a execução e é registrada no relatório.
+
 ## Instalação e dependências
 
 Na raiz do projeto, com Python 3.12 e PowerShell:
