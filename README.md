@@ -305,6 +305,19 @@ python -m controle_cor.caracteristicas
 
 A amostra é gravada em `.cache/controle_cor/amostra/`. A extração completa grava a matriz `X` de dimensão `(35970, 7, 13)` em `data/derivados/controle_cor/caracteristicas.npz`, junto com IDs, classes, categorias, partições, ordens e nomes dos cenários e atributos. O [relatório da etapa 8.1](resultados/controle_cor/caracteristicas.json) registra versões, hashes, duração e inconsistências. Saídas já existentes são protegidas. Uma divergência de entrada encerra a execução e é registrada no relatório.
 
+### Treinamento e avaliação em cinza
+
+A etapa 8.2 ajusta os três especialistas e os dois generalistas com as mesmas máscaras de treino e hiperparâmetros do experimento multicategoria. Todos usam os sete cenários de cada imagem de treino. A avaliação cobre validação e teste nas três categorias com FAKE como classe positiva e decisão pela maior probabilidade. A métrica principal é a média do F1 nos seis cenários transformados.
+
+```powershell
+python -m controle_cor.experimento --amostra-por-grupo 2
+python -m controle_cor.experimento
+```
+
+A amostra grava saídas em `.cache/controle_cor/experimento_amostra/`. A execução completa grava os cinco modelos em `models/controle_cor/`, as predições em `data/derivados/controle_cor/predicoes.npz` e as tabelas e hashes em [resultados/controle_cor/experimento/](resultados/controle_cor/experimento/). Cada destino é reservado sem sobrescrever saídas existentes. O [relatório](resultados/controle_cor/experimento/relatorio.json) registra o hash de cada lista ordenada de IDs de treino, calculado sobre os IDs em UTF-8 separados por LF, sem LF final. As importâncias medem a redução de impureza nos modelos ajustados.
+
+O NPZ mantém as chaves do experimento multicategoria `<treino>__espacial_aumentado__<divisão>__<categoria>__p` e `__classe`, com matrizes de imagens por cenário. O sufixo `__p` contém a probabilidade de FAKE. As linhas seguem os IDs em `<categoria>__<divisão>__image_id`, e as colunas seguem `cenarios`. A chave `<categoria>__<divisão>__y` registra os rótulos reais. Para comparações pareadas, confira os conjuntos de IDs e o alinhamento dos cenários entre os dois NPZs.
+
 ## Instalação e dependências
 
 Na raiz do projeto, com Python 3.12 e PowerShell:

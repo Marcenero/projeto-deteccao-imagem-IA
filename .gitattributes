@@ -1,2 +1,4 @@
 /data/preparados/cifake/manifest.csv -text
 /data/preparados/cifake_teste_independente/manifest.csv -text
+/resultados/controle_cor/experimento/*.csv -text
+/resultados/controle_cor/experimento/relatorio.json -text
