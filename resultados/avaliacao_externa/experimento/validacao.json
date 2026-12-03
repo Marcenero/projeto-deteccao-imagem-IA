@@ -1,0 +1,33 @@
+{
+  "manifesto_sha256": "07f215769fa3d65f7c2f25c2b2b1c837e9e2fb512dd2d51aeb016dd0bf9f674f",
+  "originais_revalidados": 356,
+  "modelos_revalidados": 10,
+  "condicao_a_identica_pixel_a_pixel_protocolo_historico": 356,
+  "vetores_base_a_identicos_bit_a_bit_versao_head_por_representacao": 356,
+  "vetores_finitos_por_representacao": 5696,
+  "predicoes_unicas": 56960,
+  "metricas_recalculadas_identicas": 480,
+  "resumos_robustez_identicos": 60,
+  "figuras_png_verificadas": 6,
+  "artefatos_historicos_sem_diff": true,
+  "smoke": {
+    "imagens": 4,
+    "predicoes": 640,
+    "quadradas": [
+      512,
+      512
+    ],
+    "retangulares": [
+      500,
+      333
+    ],
+    "condicoes": {
+      "A": 280,
+      "B": 280,
+      "C": 40,
+      "D": 40
+    },
+    "seg_total": 4.2191462
+  },
+  "testes": 83
+}

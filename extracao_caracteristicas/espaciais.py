@@ -9,7 +9,7 @@ NOMES = (tuple(f'media_{c}' for c in CANAIS) + tuple(f'desvio_{c}' for c in CANA
          + tuple(f'dif_horizontal_{c}' for c in CANAIS)
          + tuple(f'dif_vertical_{c}' for c in CANAIS) + ('variancia_laplaciano',))
 
-def rgb_float(imagem):
+def rgb_float(imagem, *, resolucao_nativa=False):
     if isinstance(imagem, Image.Image):
         a = np.asarray(imagem.convert('RGB'), dtype=np.float64) / 255.0
     else:
@@ -17,8 +17,11 @@ def rgb_float(imagem):
         a = original.astype(np.float64)
         if np.issubdtype(original.dtype, np.integer):
             a = a / 255.0
-    if a.shape != (32, 32, 3) or not np.isfinite(a).all() or np.any((a < 0) | (a > 1)):
-        raise ValueError('Esperado RGB 32 × 32 com valores finitos entre 0 e 1 (ou inteiros 0 a 255).')
+    forma_valida = (a.ndim == 3 and a.shape[2] == 3 and min(a.shape[:2]) >= 2
+                    if resolucao_nativa else a.shape == (32, 32, 3))
+    if not forma_valida or not np.isfinite(a).all() or np.any((a < 0) | (a > 1)):
+        dimensoes = 'com ambos os eixos de pelo menos 2 pixels' if resolucao_nativa else '32 × 32'
+        raise ValueError(f'Esperado RGB {dimensoes} com valores finitos entre 0 e 1 (ou inteiros 0 a 255).')
     return a
 
 def cinza(rgb):
@@ -37,8 +40,8 @@ def variancia_laplaciano(canal):
     lap = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] - 4*canal
     return lap.var()
 
-def extrair(imagem):
-    a = rgb_float(imagem)
+def extrair(imagem, *, resolucao_nativa=False):
+    a = rgb_float(imagem, resolucao_nativa=resolucao_nativa)
     valores = list(a.mean(axis=(0, 1))) + list(a.std(axis=(0, 1)))
     for i in range(3):
         valores.extend(histograma_normalizado(a[:, :, i]))

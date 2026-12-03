@@ -1,0 +1,61 @@
+{
+  "estado": "concluido",
+  "relatorio_inferencia_sha256": "57f85f9c5a02292a200de30f36b5cde1d1d20da0b2ac70ac83cbd3540d385c94",
+  "fonte_metricas_cifake": "resultados/controle_cor/comparacao/agregados.csv",
+  "fonte_metricas_cifake_sha256": "bc2aaea2c48ae30512efa3d6e99fa0e6e4aa6c973dbaa00805b31ab6743c80e7",
+  "fontes_atributos_cifake": {
+    "RGB": {
+      "estado": "verificado",
+      "arquivo": "data/derivados/controle_cor/referencia_rgb/caracteristicas.npz",
+      "n": 27000,
+      "sha256": "95082ad9d3a54ddeb72f297028e0db0e0ffa6f12c16de61945079a41356a2154"
+    },
+    "cinza": {
+      "estado": "verificado",
+      "arquivo": "data/derivados/controle_cor/caracteristicas.npz",
+      "n": 27000,
+      "sha256": "9b77456f9cce74180638ca0da82ea33665c62336ae0fb44eedaab79903f0fabe"
+    }
+  },
+  "bootstrap": {
+    "n": 10000,
+    "seed": 42,
+    "intervalo": "percentis 2,5% e 97,5% das diferenças",
+    "unidade": "imagem de origem",
+    "completa": "partição oficial × classe",
+    "por_particao": "classe",
+    "ajuste_multiplicidade": false
+  },
+  "contagens": {
+    "bootstrap.csv": 96,
+    "cifake_genimage.csv": 72,
+    "distribuicoes_atributos.csv": 636,
+    "deltas_atributos.csv": 477,
+    "transicoes_erros.csv": 240
+  },
+  "sha256": {
+    "bootstrap.csv": "1e670a37de2280b0919e99421f97e856d86a06980e70a8c68a5a300c55ee3752",
+    "cifake_genimage.csv": "f6390d0b278792fc28b6245332fa2bc64b88610d7b2ba940040e45e75ebdabd7",
+    "deltas_atributos.csv": "f7901d3d6dde1fd797b9ea48619c0dc775cfb46ef3eb72f05c03cbda0054b502",
+    "distribuicoes_atributos.csv": "b050c3bb1cde5bd376dfab035274686f253572bda73c6032548a8e69435e141a",
+    "figuras/01_f1_base_cifake_genimage.png": "92df3d7a8af2bebeb47031428a451cd89db312529bc5f234e7a4f6b7509f2633",
+    "figuras/02_diferencas_pareadas_base.png": "039e6f7b2961aa1be3e3e669fb5f0d53aed40d802c2b00e7749efa11ed2fe029",
+    "figuras/03_robustez_generalistas.png": "c7a948c3676b5a6f07b55ed6da542ac5635a9c8c7b12b6ed3a818342b4964a43",
+    "figuras/04_atributos_escala.png": "62a98a7e0f5c34e23e1b42b3d43aa951a6b05ee74c2298e3e372d9e8c254276d",
+    "figuras/05_recall_especificidade.png": "90cc026d51849f7a3ff12388beb025bb159b02b554d741e1933da79105a694af",
+    "figuras/06_matrizes_confusao.png": "97a1f739bdfbe4b347f15fdaf1624c9c641921072f50e24df9ef6ab2cd9d461e",
+    "sintese.md": "74d80894c4fa71e018876732e8575d889c2fbe91c228bef516324b2e336e3239",
+    "transicoes_erros.csv": "bd0b6bc55bd1c80084f0580c499268ee367c54343481edde7ca2e1ed625ec329"
+  },
+  "tempos_segundos": {
+    "bootstrap": 0.28089730000010604,
+    "atributos": 1.1156596999999238,
+    "figuras_e_sintese": 2.094873500000176,
+    "total": 4.165640499999881
+  },
+  "limitacoes": [
+    "Comparações exploratórias, condicionais à amostra e aos modelos.",
+    "CIFAKE pondera categorias igualmente e não é pareado ao GenImage.",
+    "C e D estão fora da escala de treinamento."
+  ]
+}

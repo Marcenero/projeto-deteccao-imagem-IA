@@ -14,3 +14,8 @@
 /resultados/controle_cor/comparacao/*.csv -text
 /resultados/controle_cor/comparacao/*.json -text
 /resultados/controle_cor/comparacao/sintese.md -text
+# A avaliação externa registra hashes dos bytes, incluindo CRLF nos CSVs.
+/avaliacao_externa/protocolo_10_2.md -text
+/resultados/avaliacao_externa/**/*.csv -text
+/resultados/avaliacao_externa/**/*.json -text
+/resultados/avaliacao_externa/experimento/analise/sintese.md -text

@@ -1,0 +1,25 @@
+{
+  "manifesto": "manifesto.csv",
+  "manifesto_sha256": "07f215769fa3d65f7c2f25c2b2b1c837e9e2fb512dd2d51aeb016dd0bf9f674f",
+  "seed": 42,
+  "total": 356,
+  "particoes_e_classes": {
+    "val/FAKE": 39,
+    "val/REAL": 39,
+    "train/FAKE": 139,
+    "train/REAL": 139
+  },
+  "total_excluidos": 44,
+  "motivos_exclusao": {
+    "fora_do_sorteio_fake": 22,
+    "resolucao_abaixo_de_256": 22
+  },
+  "categorias_com_wnid": 139,
+  "originais_revalidados": 400,
+  "modelos_sha256_conferidos": 10,
+  "duplicatas_exatas": 0,
+  "coincidencias_cifake_id_ou_sha256": 0,
+  "pares_suspeitos_dhash": 0,
+  "referencias_perceptuais": 35983,
+  "correspondencia_etapa_10_1": true
+}
