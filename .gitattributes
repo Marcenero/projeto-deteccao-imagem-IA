@@ -1,5 +1,12 @@
 /data/preparados/cifake/manifest.csv -text
 /data/preparados/cifake_teste_independente/manifest.csv -text
+# Entradas registradas com SHA-256 sobre os bytes CRLF do checkout.
+/resultados/categorias/manifesto.csv text eol=crlf
+/resultados/controle_cor/caracteristicas.json text eol=crlf
+/resultados/melhorias/teste_independente/protocolo_avaliacao.json text eol=crlf
+/resultados/melhorias/teste_independente/avaliacao/caracteristicas.csv text eol=crlf
+/resultados/melhorias/teste_independente/avaliacao/metricas.csv text eol=crlf
+/resultados/melhorias/teste_independente/avaliacao/predicoes.csv text eol=crlf
 /resultados/controle_cor/experimento/*.csv -text
 /resultados/controle_cor/experimento/relatorio.json -text
 /resultados/controle_cor/referencia_rgb/**/*.csv -text
