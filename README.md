@@ -2,13 +2,13 @@
 
 ## Sobre o projeto
 
-Projeto acadêmico de Segurança da Informação que investiga a detecção de imagens sintéticas e a sensibilidade dos classificadores a transformações digitais. O dataset definitivo é o **CIFAKE**, restrito a automóveis de passeio em imagens JPEG de 32 × 32 pixels. A avaliação independente e a análise estatística da Etapa 6 estão concluídas.
+Projeto acadêmico de Segurança da Informação que investiga a detecção de imagens sintéticas e a sensibilidade dos classificadores a transformações digitais. O estudo usa imagens JPEG de 32 × 32 pixels do **CIFAKE**. O MVP selecionou automóveis de passeio por revisão humana. O experimento multicategoria usa as categorias automóvel, avião e cervo inferidas pelo nome do arquivo.
 
 ## Objetivo e pergunta de pesquisa
 
 Como características espaciais e de frequência, isoladas ou combinadas, se comportam na detecção de imagens geradas por IA após compressão, redimensionamento e desfoque? O estudo compara Random Forest com e sem aumento de dados e uma representação espectral ampliada. Os resultados são exploratórios e restritos ao domínio investigado.
 
-## Dataset CIFAKE
+## Dataset CIFAKE e amostras do MVP
 
 Foi utilizada a versão 3 do [CIFAKE no Kaggle](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images). As imagens REAL vêm do CIFAR-10; as FAKE foram geradas com Stable Diffusion 1.4. Os rótulos binários são REAL = 0 e FAKE = 1. Consulte o [artigo CIFAKE](https://doi.org/10.1109/ACCESS.2024.3356122) e seu [repositório](https://github.com/jordan-bird/CIFAKE-Real-and-AI-Generated-Synthetic-Images).
 
@@ -126,6 +126,170 @@ Um intervalo que inclui zero não demonstra equivalência. Os ICs são condicion
 
 ![Intervalos das diferenças pareadas](resultados/analise_final/figuras/11_diferencas_pareadas.png)
 
+## Experimento multicategoria
+
+Esta etapa amplia o estudo para três categorias do CIFAKE e mede o desempenho de detectores especialistas e generalistas, inclusive ao transferir um especialista para outra categoria. Cervo foi escolhido para incluir imagens que podem conter cenários naturais. O CIFAKE não possui uma classe específica de paisagem.
+
+### Seleção pelo nome do arquivo
+
+O código usa uma convenção observada nos arquivos do CIFAKE v3. O número entre parênteses corresponde ao índice da classe CIFAR-10 mais um.
+
+- `1000 (2).jpg` é automóvel;
+- `1000 (5).jpg` é cervo;
+- arquivos sem sufixo, como `1000.jpg`, são aviões.
+
+Cada padrão de nome tem 5.000 imagens por rótulo binário no treino oficial e 1.000 no teste oficial. A convenção foi conferida visualmente por amostragem na etapa de implementação. Em FAKE, a categoria indica o conteúdo solicitado na geração. O nome pode divergir do conteúdo visível, e a seleção multicategoria não inclui revisão individual nem aplica o critério visual de automóvel de passeio usado no MVP.
+
+Para cada categoria e classe, o treino oficial é embaralhado com seed 42: 500 imagens vão para a validação e 4.500 para o treino. O teste é o teste oficial, sem as imagens que tenham, em qualquer imagem de treino ou validação das três categorias:
+
+- duplicata exata (SHA-256); ou
+- quase duplicata: dHash de 64 bits com distância de Hamming ≤ 3, o mesmo critério do piloto.
+
+Nenhuma duplicata exata foi encontrada entre as 36.000 imagens inventariadas. A triagem marcou 30 imagens de teste por proximidade com o treino oficial e as excluiu. O teste foi triado contra treino e validação experimentais em conjunto, incluindo as três categorias. [Exclusões](resultados/categorias/exclusoes.csv)
+
+| Categoria | Treino (REAL + FAKE) | Validação | Teste REAL | Teste FAKE |
+| --- | ---: | ---: | ---: | ---: |
+| Avião | 4.500 + 4.500 | 500 + 500 | 991 | 995 |
+| Automóvel | 4.500 + 4.500 | 500 + 500 | 993 | 999 |
+| Cervo | 4.500 + 4.500 | 500 + 500 | 992 | 1.000 |
+| **Total** | **27.000** | **3.000** | **2.976** | **2.994** |
+
+O [manifesto](resultados/categorias/manifesto.csv) lista as 35.970 imagens com categoria, divisão, ordem de sorteio, SHA-256 e dHash; o hash dele está em [selecao.json](resultados/categorias/selecao.json). As imagens continuam em `data/raw/cifake/` e não são copiadas.
+
+### Protocolo
+
+Hiperparâmetros, transformações e as dez configurações (cinco representações, com e sem aumento de dados) foram herdados do MVP. As 48 características de cada imagem e cenário são extraídas pelas mesmas funções. O ajuste usa apenas imagens da divisão de treino e, no regime aumentado, suas seis versões transformadas.
+
+Os dois experimentos compartilham **407 das 420 imagens do MVP**, com os mesmos IDs CIFAKE e hashes. Das 300 imagens iniciais, 211 entram no treino multicategoria, 25 na validação e 57 no teste. Das 120 do teste independente do MVP, 114 entram no teste multicategoria. Duas imagens do MVP foram excluídas pelo dHash e 11 têm sufixos fora da seleção. O reaproveitamento e a origem comum tornam o estudo multicategoria uma extensão do MVP. Dentro desta etapa, os grupos de treino podem compartilhar imagens e usam as mesmas imagens de avaliação quando são comparados na mesma categoria.
+
+| Treino | Imagens de treino | Avaliação |
+| --- | ---: | --- |
+| `especialista_<categoria>` | 9.000 | validação e teste das três categorias |
+| `generalista` | 27.000 | validação e teste das três categorias |
+| `generalista_balanceado` | 9.000 (1.500 por classe e categoria) | validação e teste das três categorias |
+| `curva_<categoria>_<n>` | 210, 900 e 3.000 | teste da própria categoria |
+
+O generalista balanceado tem o mesmo total de imagens que um especialista, com 3.000 imagens de cada categoria. Isso permite comparar estratégias com o mesmo orçamento de treino, variando também a quantidade de exemplos da categoria avaliada. Os subconjuntos da curva de aprendizado são aninhados. O menor usa 210 imagens, o mesmo tamanho do treino do MVP.
+
+São 50 modelos principais e 90 da curva. Cada modelo principal é avaliado nos sete cenários da validação e do teste de cada categoria; os da curva, no teste da própria categoria.
+
+A métrica principal continua sendo o **F1 médio nos seis cenários transformados**. Também são registrados F1 original, AUC, acurácia, precisão, recall, especificidade e matriz de confusão.
+
+O bootstrap usa 10.000 reamostragens do teste por categoria, estratificadas por REAL e FAKE e pareadas por imagem entre modelos e cenários. O cálculo das médias combina reamostragens geradas separadamente por categoria. Os intervalos são condicionais aos modelos ajustados e não incorporam a variação entre novos treinos.
+
+As comparações pareadas são:
+
+- generalista menos especialista;
+- generalista balanceado menos especialista;
+- generalista menos generalista balanceado;
+- transferência: especialista de outra categoria menos o especialista da categoria do teste;
+- 9.000 menos 210 imagens de treino;
+- representações;
+- aumento de dados.
+
+O código ajusta os modelos com a divisão de treino e usa a validação para avaliação descritiva. O protocolo executado manteve os hiperparâmetros e a regra de decisão fixos.
+
+### Como executar
+
+Os manifestos, relatórios, tabelas e figuras versionados podem ser consultados diretamente. Na raiz do projeto, confira o SHA-256 do manifesto antes de usar os artefatos congelados.
+
+```powershell
+Get-FileHash resultados/categorias/manifesto.csv -Algorithm SHA256
+```
+
+O valor esperado está em [selecao.json](resultados/categorias/selecao.json). O hash é calculado sobre os bytes do CSV, incluindo as quebras de linha CRLF. As características, as predições e os 50 modelos principais foram gravados fora do Git. Para reutilizá-los, obtenha os arquivos da execução original e compare os hashes com os relatórios. Os 90 modelos da curva têm registro no relatório, mas o código não grava seus classificadores.
+
+- características e predições em `data/derivados/categorias/`;
+- os 50 modelos principais em `models/categorias/`.
+
+Para uma nova execução, use uma cópia de trabalho separada, um ambiente próprio e o CIFAKE v3 em `data/raw/cifake/`, com nomes, bytes e pastas oficiais preservados. Os comandos abaixo escrevem nos caminhos padrão dessa cópia.
+
+```powershell
+python -m categorias.selecao           # regrava manifesto, exclusões e contagens
+python -m categorias.caracteristicas   # regrava o NPZ e seu relatório
+python -m categorias.experimento       # treina 140 modelos e calcula métricas e bootstrap
+python -m categorias.figuras           # regrava os cinco PNGs a partir dos CSVs
+```
+
+O treino exige que `resultados/categorias/experimento/` esteja ausente nessa cópia. Para gerar somente as figuras, basta manter as tabelas nessa pasta e executar `categorias.figuras` na cópia separada. A reprodução também depende das versões abaixo.
+
+| Dependência | Execução multicategoria | Instruções e dependências do repositório |
+| --- | --- | --- |
+| Python | 3.11.9 | 3.12 |
+| NumPy | 2.4.6 | 2.5.5 |
+| SciPy | 1.17.1 | 1.18.1 |
+| Pillow | 13.0.0 | 11.3.0 |
+| scikit-learn | 1.9.1 | 1.9.1 |
+| joblib | 1.6.0 | 1.6.0 |
+| Matplotlib | 3.11.2, conforme os PNGs | 3.10.8 |
+
+Os JSONs registram as versões principais, e os PNGs registram o Matplotlib. A lista completa de dependências transitivas e bibliotecas nativas da execução original não está registrada. Use as versões registradas como referência para reproduzir a execução e verifique os hashes antes de reutilizar arquivos. As versões de Pillow e da biblioteca JPEG podem afetar os vetores, e o Matplotlib pode alterar os bytes das figuras. Para carregar os modelos congelados, use o ambiente de origem sempre que disponível. [Persistência de modelos no scikit-learn](https://scikit-learn.org/stable/model_persistence.html)
+
+### Resultados
+
+A tabela mostra o F1 médio nos seis cenários transformados do modelo espacial aumentado. As linhas são o treino e as colunas, a categoria do teste. O híbrido aumentado tem valores próximos nos generalistas e nos especialistas avaliados na própria categoria. Na transferência, há diferenças maiores, como avião → automóvel (0,573 no espacial e 0,676 no híbrido).
+
+| Treino | Teste avião | Teste automóvel | Teste cervo |
+| --- | ---: | ---: | ---: |
+| Especialista avião | **0,823** | 0,573 | 0,258 |
+| Especialista automóvel | 0,375 | **0,865** | 0,083 |
+| Especialista cervo | 0,119 | 0,377 | **0,845** |
+| Generalista (27.000) | 0,764 | 0,818 | 0,748 |
+| Generalista balanceado (9.000) | 0,742 | 0,792 | 0,762 |
+
+Os principais resultados no teste, com ICs de 95%, são:
+
+- **O F1 dos especialistas caiu na transferência entre categorias.** Na média das três categorias (espacial aumentado):
+  - na própria categoria, o especialista tem F1 médio transformado de 0,844 [0,836; 0,852];
+  - em outra categoria, cai para 0,298 (diferença −0,547 [−0,559; −0,535]);
+  - o pior caso é automóvel → cervo, com 0,083.
+
+  No cenário original, os falsos negativos representam cerca de 92% dos erros de transferência dos especialistas espacial e híbrido aumentados. Por exemplo, o especialista de automóvel (híbrido aumentado) no teste de cervo tem recall 0,025 e especificidade 0,980. A AUC original em outra categoria fica entre 0,63 e 0,90 para essas duas representações. Os escores retêm capacidade de ordenação mesmo com F1 baixo sob a regra de decisão fixa. Avião → automóvel tem o maior F1 médio transformado entre as transferências do espacial aumentado.
+- **O generalista fica entre os dois extremos.** Em todas as categorias ele perde para o especialista: −4,7 p.p. em automóvel, −5,9 em avião e −9,7 em cervo, com ICs que excluem zero. Na média, a perda é de −6,8 p.p. [−7,6; −5,9].
+
+  Na comparação entre os dois generalistas, o de 27.000 imagens ganha 2,5 p.p. em automóvel e 2,2 em avião e perde 1,3 p.p. em cervo (IC de −2,2 a −0,5 p.p.).
+- **As diferenças entre espacial e híbridos aumentados foram pequenas nas comparações realizadas.** As 18 comparações de F1 médio transformado entre as três representações, nos especialistas da própria categoria e no generalista, variam de −0,006 a +0,008. Em 16 delas o IC de 95% inclui zero. Nas duas restantes, os híbridos generalistas superam numericamente o espacial generalista em automóvel por +0,0014 e +0,0017. Os ICs são exploratórios e sem ajuste para múltiplas comparações. O estudo não aplicou um teste de equivalência nem definiu uma margem de equivalência.
+
+  As características espectrais somam de 1% a 8% da importância dos modelos híbridos ampliados aumentados (de 5% a 34% nos sem aumento). As mais importantes são estatísticas de cor, e a principal muda conforme a categoria: correlação R–B em automóvel, média do vermelho em avião e correlação G–B em cervo. Isso sugere que cada especialista aprende pistas de cor próprias da categoria, o que é compatível com a falha de transferência. Importância por impureza não demonstra causa.
+- **Os modelos só espectrais são fracos, mas transferem menos mal.** Os espectrais aumentados têm F1 médio transformado entre 0,39 e 0,66 na própria categoria, e a queda em outra categoria é de −0,23 no espectral ampliado aumentado, contra −0,55 no espacial.
+- **O espacial aumentado ganhou F1 entre 210 e 9.000 imagens de treino.** As estimativas abaixo são diferenças pareadas.
+  - 3,8 p.p. [2,4; 5,2] em automóvel;
+  - 5,0 p.p. [3,7; 6,4] em avião;
+  - 4,8 p.p. [3,3; 6,3] em cervo.
+
+  Nas curvas observadas, automóvel e avião têm estimativas próximas entre 900 e 9.000 imagens. Cervo ganha F1 até 3.000 imagens e termina próximo desse valor. Cada tamanho usa um subconjunto fixo e um único ajuste por configuração.
+- **O aumento de dados elevou o F1 médio transformado dos especialistas espectrais.** No espacial, o ganho foi de 6,0 p.p. em avião. Os intervalos em automóvel e cervo incluem zero.
+- **Validação e teste ficaram próximos na própria categoria.** Nesse recorte, a maior diferença absoluta no F1 do cenário original dos especialistas foi de 0,036.
+
+![Matriz de transferência](resultados/categorias/experimento/figuras/01_matriz_transferencia.png)
+
+![Especialistas e generalistas](resultados/categorias/experimento/figuras/02_especialista_generalista.png)
+
+![Queda na transferência entre categorias](resultados/categorias/experimento/figuras/03_queda_transferencia.png)
+
+![Curva de aprendizado](resultados/categorias/experimento/figuras/04_curva_aprendizado.png)
+
+![F1 por cenário dos especialistas](resultados/categorias/experimento/figuras/05_f1_cenarios.png)
+
+As tabelas completas estão em [resultados/categorias/experimento](resultados/categorias/experimento/):
+
+- `resumo_teste.csv`: F1, ICs e AUC por modelo e categoria;
+- `diferencas_pareadas.csv`: 213 comparações;
+- `medias_categorias.csv`;
+- `matriz_transferencia.csv`;
+- `curva_aprendizado.csv`;
+- `metricas_teste.csv` e `metricas_validacao.csv`: por cenário;
+- `importancias.csv`.
+
+### Limitações do experimento multicategoria
+
+- O CIFAKE usa um único gerador para FAKE, Stable Diffusion 1.4. O recorte mede transferência entre categorias dentro desse dataset.
+- A seleção por nome representa categorias de origem ou de geração. A conferência amostral permite divergências entre o rótulo e o conteúdo visível.
+- Os hiperparâmetros foram herdados do MVP, e os experimentos compartilham imagens. Replicação em outro dataset exige uma avaliação própria.
+- As 213 comparações são exploratórias e não têm correção para múltiplas comparações.
+- A triagem dHash cobre teste contra treino e validação. Uma checagem posterior com o mesmo limiar encontrou 21 pares suspeitos entre treino e validação, envolvendo 19 imagens de validação, e um par suspeito dentro do teste. Esses pares podem afetar a independência da validação e das reamostragens no teste. O dHash é uma triagem e pode deixar passar duplicatas perceptuais.
+- As transformações avaliadas são as mesmas usadas no aumento de dados.
+
 ## Instalação e dependências
 
 Na raiz do projeto, com Python 3.12 e PowerShell:
@@ -180,6 +344,7 @@ experimentos/              transformações e robustez inicial
 melhorias/                 aumento, espectro ampliado e avaliação independente
 preparacao_independente/   candidatos, revisão e finalização
 analise_resultados/        consolidação, ablação e bootstrap
+categorias/                experimento multicategoria: seleção, extração, treino e figuras
 testes/                    testes automatizados
 resultados/                resultados e relatórios por etapa
 documentacao/              histórico GenImage
@@ -192,15 +357,15 @@ data/                      documentação, manifestos e dados locais
 .\.venv\Scripts\python.exe -m unittest discover -s testes -v
 ```
 
-Na última execução, **48 testes passaram**. Eles cobrem processamento, características, partições, integridade, métricas e bootstrap. Alguns testes existentes ajustam pequenos classificadores temporários; não substituem os dez modelos experimentais.
+Na revisão da etapa 7.1, **55 testes passaram** em Python 3.12.6 com as dependências fixadas no repositório. A suíte completa também usa os dois manifestos e os JPEGs preparados do MVP nos caminhos acima. Os testes cobrem processamento, características, partições, integridade, métricas e bootstrap. Alguns ajustam classificadores pequenos em diretórios temporários.
 
-## Limitações
+## Limitações do MVP original
 
-O treino é pequeno, a validação tem apenas 30 imagens e a resolução de 32 × 32 limita a análise. Há uma única categoria semântica, um gerador específico, JPEG histórico, possíveis vieses do CIFAKE e seleção semântica assistida. As variantes de uma imagem não são independentes. As transformações avaliadas são conhecidas pelos modelos aumentados; o estudo não demonstra robustez a transformações inéditas nem generalização direta a outros datasets ou geradores. Falsos positivos podem contestar imagens autênticas; falsos negativos podem aceitar imagens sintéticas como autênticas.
+O MVP treina com 210 imagens e usa uma validação exploratória de 30. O teste independente do MVP usa outras imagens do mesmo CIFAKE. O recorte cobre automóveis de passeio selecionados por revisão humana, um gerador, resolução de 32 × 32 e JPEG histórico. As variantes de cada imagem são dependentes. Os resultados se referem às transformações testadas e ao domínio do CIFAKE. Falsos positivos podem contestar imagens autênticas e falsos negativos podem aceitar imagens sintéticas como autênticas.
 
 ## Trabalhos futuros
 
-- Organizar o CIFAKE em múltiplos subconjuntos semânticos e comparar classificadores específicos por categoria, generalização entre categorias e classificadores generalistas.
+- Estender o experimento multicategoria a outras classes do CIFAKE e a outros geradores.
 - Investigar Late Fusion, transformações não utilizadas no treinamento e imagens de maior resolução.
 
 ## Referências

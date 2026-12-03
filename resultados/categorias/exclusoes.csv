@@ -1,0 +1,31 @@
+image_id,categoria,classe,motivo,par,distancia_hamming
+test/REAL/0006 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/2002 (2).jpg,3
+test/REAL/0277 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/1534 (2).jpg,3
+test/REAL/0318 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/1438 (2).jpg,3
+test/REAL/0337 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/4636 (2).jpg,3
+test/REAL/0345 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/2435 (2).jpg,2
+test/REAL/0596 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/0885 (2).jpg,1
+test/REAL/0609 (2).jpg,automovel,0,dhash_proximo_treino,train/REAL/0370 (2).jpg,3
+test/FAKE/667 (2).jpg,automovel,1,dhash_proximo_treino,train/FAKE/4210.jpg,3
+test/REAL/0119.jpg,aviao,0,dhash_proximo_treino,train/REAL/1212.jpg,1
+test/REAL/0164.jpg,aviao,0,dhash_proximo_treino,train/REAL/0571.jpg,3
+test/REAL/0391.jpg,aviao,0,dhash_proximo_treino,train/REAL/0431.jpg,3
+test/REAL/0434.jpg,aviao,0,dhash_proximo_treino,train/FAKE/4910 (5).jpg,3
+test/REAL/0505.jpg,aviao,0,dhash_proximo_treino,train/REAL/0571.jpg,2
+test/REAL/0567.jpg,aviao,0,dhash_proximo_treino,train/REAL/0177.jpg,3
+test/REAL/0630.jpg,aviao,0,dhash_proximo_treino,train/REAL/1673.jpg,1
+test/REAL/0653.jpg,aviao,0,dhash_proximo_treino,train/FAKE/3384.jpg,3
+test/REAL/0879.jpg,aviao,0,dhash_proximo_treino,train/REAL/2832.jpg,3
+test/FAKE/228.jpg,aviao,1,dhash_proximo_treino,train/FAKE/4754.jpg,2
+test/FAKE/325.jpg,aviao,1,dhash_proximo_treino,train/FAKE/5547.jpg,3
+test/FAKE/401.jpg,aviao,1,dhash_proximo_treino,train/FAKE/2371.jpg,3
+test/FAKE/488.jpg,aviao,1,dhash_proximo_treino,train/FAKE/5547.jpg,3
+test/FAKE/935.jpg,aviao,1,dhash_proximo_treino,train/FAKE/1968.jpg,3
+test/REAL/0232 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/2819 (5).jpg,1
+test/REAL/0290 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/3667 (5).jpg,3
+test/REAL/0308 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/0139 (5).jpg,2
+test/REAL/0440 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/4577 (5).jpg,3
+test/REAL/0511 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/2881 (5).jpg,3
+test/REAL/0597 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/3806 (5).jpg,3
+test/REAL/0722 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/1912 (5).jpg,0
+test/REAL/0753 (5).jpg,cervo,0,dhash_proximo_treino,train/REAL/0107 (5).jpg,1

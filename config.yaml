@@ -40,3 +40,13 @@ random_forest:
   bootstrap: true
   random_state: 42
   n_jobs: -1
+categorias:
+  descricao: Todas as imagens de cada categoria do CIFAKE, selecionadas pelo sufixo do nome do arquivo
+  seed: 42
+  indices_cifar10: {aviao: 0, automovel: 1, cervo: 4}
+  validacao_por_classe: 500
+  limiar_dhash: 3
+  generalista_balanceado_por_classe: 1500
+  curva_aprendizado_por_classe: [105, 450, 1500]
+  reamostragens_bootstrap: 10000
+  metrica_principal: f1_medio_transformados
