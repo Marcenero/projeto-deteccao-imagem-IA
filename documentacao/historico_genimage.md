@@ -1,15 +1,14 @@
 # Histórico: investigação GenImage
 
-Documentação histórica da preparação e investigação GenImage, anterior à escolha definitiva do CIFAKE.
+Documentação histórica da preparação e investigação GenImage, anterior à escolha do CIFAKE para treinamento. A avaliação externa posterior reutilizou 356 originais desse acervo. Para repetir a inferência com os modelos congelados, siga o [protocolo definitivo da avaliação externa](../avaliacao_externa/README.md#reprodução-da-avaliação).
 
-## Executar
+## Repetir a aquisição histórica
 
-Execute os comandos abaixo na raiz do projeto com Python 3.12 e PowerShell.
+Execute os comandos abaixo na raiz de uma cópia de trabalho separada com Python 3.12 e PowerShell. A aquisição escreve em `data/prepared/<perfil>/` e atualiza o relatório histórico em `resultados/resumo_dataset.json`. Preserve as saídas antes de executar.
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s testes -v
 .\.venv\Scripts\python.exe -m preparacao_dados --profile smoke --source streaming
 ```
 
@@ -59,7 +58,7 @@ O protocolo experimental do benchmark está descrito no [artigo do GenImage](htt
 
 O inventário preliminar em `resultados/inventario_categorias.csv` reúne as contagens por WNID no treino e por prefixo nos arquivos sintéticos das duas partições. A tabela do ImageNet associa nomes, WNIDs e índices. Ainda não foi identificada evidência de que o prefixo dos arquivos sintéticos use essa mesma ordem. Por isso as colunas de mapeamento confirmado e pares balanceados estão vazias. As imagens reais da avaliação têm identificadores sem WNID no índice disponível.
 
-O `mapping.json` associa caminhos a índices globais de registros, mas não especifica offsets de bytes ou um índice de batches Arrow. A leitura de 64 KiB confirmou o esquema Arrow e revelou que o primeiro batch exige cerca de 7 MB. O acesso seletivo aos registros permanece por validar. A escolha da categoria e a amostra definitiva dependem da confirmação do mapeamento e da avaliação do custo de leitura.
+O `mapping.json` associa caminhos a índices globais de registros, mas não especifica offsets de bytes ou um índice de batches Arrow. A leitura de 64 KiB confirmou o esquema Arrow e revelou que o primeiro batch exige cerca de 7 MB. O acesso seletivo aos registros permaneceu por validar nessa investigação. O protocolo definitivo dispensou a escolha de uma categoria e balanceou a amostra por classe e partição oficial.
 
 Para reproduzir o inventário com os índices públicos já obtidos na pasta local `.venv`:
 
