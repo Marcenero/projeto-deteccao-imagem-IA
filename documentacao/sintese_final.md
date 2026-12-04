@@ -18,7 +18,7 @@ A investigação começou com o GenImage. A amostra exploratória revelou difere
 | Fase | Seleção e partições | Representações e modelos |
 | --- | --- | --- |
 | MVP original | 420 automóveis selecionados por revisão humana após priorização com ResNet-20. Treino 210, validação 30, teste inicial 60 e teste independente 120, com cotas iguais entre REAL e FAKE. | Cinco representações de 40, 3, 8, 43 e 48 atributos, cobrindo espacial, espectral e híbridas, com e sem aumento. Dez Random Forest. |
-| Ampliação multicategoria | 35.970 imagens de automóvel, avião e cervo. Treino 27.000, validação 3.000 e teste 5.970. O treino e a validação são balanceados por categoria e classe. O teste contém 2.976 REAL e 2.994 FAKE. | As mesmas dez configurações em cinco regimes principais e nove subconjuntos das curvas. São 50 ajustes principais e 90 de curva. |
+| Ampliação multicategoria | 35.970 imagens de automóvel, avião e cervo. Treino 27.000, validação 3.000 e teste 5.970. O treino e a validação são balanceados por categoria e classe. O teste contém 2.976 REAL e 2.994 FAKE. | As mesmas dez configurações em cinco regimes principais e nove subconjuntos das curvas. São 50 ajustes principais e 90 ajustes adicionais para curvas de aprendizado. |
 | Controle de cor | Reutilização integral do manifesto, das partições e dos cinco regimes principais da ampliação. | Cinco Random Forest com 13 atributos de luminância e cinco ajustes RGB de 40 atributos para reconstruir a referência. Todos com aumento. |
 
 ### Quarta fase · Avaliação externa

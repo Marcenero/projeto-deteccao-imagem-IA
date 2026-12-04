@@ -9,7 +9,7 @@ Projeto acadêmico de Segurança da Informação que compara classificadores Ran
 | Fase | Desenho | Resultado principal |
 | --- | --- | --- |
 | **1 · MVP original** | 420 automóveis do CIFAKE v3, selecionados por revisão humana após priorização com ResNet-20. Dez modelos espaciais, espectrais e híbridos, com e sem aumento. | No teste independente de 120 imagens do mesmo CIFAKE, o aumento de dados elevou o F1 médio transformado em 16,21 p.p. no espectral de três atributos e 20,13 p.p. no espectral ampliado. A vantagem dos híbridos sobre o espacial aumentado variou entre avaliações. |
-| **2 · Ampliação multicategoria** | 35.970 imagens de automóvel, avião e cervo. Três especialistas, dois generalistas e curvas de aprendizado. São 50 modelos principais e 90 de curva. | No espacial aumentado, o F1 médio transformado foi 0,8443 para especialistas na própria categoria, 0,2975 fora dela e 0,7767 e 0,7655 nos dois generalistas. Os ganhos do espacial aumentado acima de 900 imagens foram limitados em automóvel e avião. |
+| **2 · Ampliação multicategoria** | 35.970 imagens de automóvel, avião e cervo. Três especialistas, dois generalistas e curvas de aprendizado. São 50 ajustes principais e 90 ajustes adicionais para curvas de aprendizado. | No espacial aumentado, o F1 médio transformado foi 0,8443 para especialistas na própria categoria, 0,2975 fora dela e 0,7767 e 0,7655 nos dois generalistas. Os ganhos do espacial aumentado acima de 900 imagens foram limitados em automóvel e avião. |
 | **3 · Controle de cor** | Mesmas imagens e partições da ampliação. Cinco modelos em cinza de 13 atributos e cinco ajustes RGB de 40 atributos para reconstruir a referência. | Cinza ganhou 8,88 p.p. na transferência dos especialistas e perdeu 4,96 p.p. na própria categoria. Os generalistas completo e balanceado perderam 7,61 e 6,40 p.p. sob transformação. A diferença entre dentro e fora da categoria encolheu 13,84 p.p. |
 | **4 · Avaliação externa** | 356 imagens do GenImage SD 1.4, balanceadas por classe e partição oficial. Dez modelos congelados da fase 3, quatro condições e 56.960 predições, sem novos ajustes. | O F1 externo dos generalistas ficou abaixo do CIFAKE. Na comparação pareada entre o recorte central em 32 × 32 e em escala nativa, RGB ganhou de 13,63 a 16,15 p.p. e luminância perdeu de 27,66 a 35,03 p.p. |
 
@@ -38,19 +38,28 @@ Na fase externa, quatro condições submetem os mesmos originais a recorte e red
 
 As tabelas de reconciliação confirmam que a referência RGB reconstruída no ambiente do treino em cinza reproduziu as métricas e confusões publicadas em 210 combinações. As predições originais por imagem estavam indisponíveis. [Reconciliação RGB](resultados/controle_cor/comparacao/reconciliacao_rgb.csv)
 
-## Instalação e validação
+## Bases de dados utilizadas
 
-Execute na raiz do repositório com PowerShell e Python 3.12.
+| Base de dados | Finalidade no projeto | Versão ou revisão | Acesso | Download |
+| --- | --- | --- | --- | --- |
+| CIFAKE | Ajuste e avaliação nas fases 1 a 3. REAL vem do CIFAR-10 e FAKE foi gerada com Stable Diffusion 1.4. | Kaggle v3 | [CIFAKE v3 no Kaggle](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images/versions/3) | [Download na página da v3](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images/versions/3) pelo botão **Download** |
+| CIFAR-10 | Origem das imagens REAL do CIFAKE. Para executar as fases 1 a 3, use os JPEGs distribuídos no CIFAKE v3. | CIFAR-10, recebido via CIFAKE v3 | [Página oficial](https://cave.cs.toronto.edu/kriz/cifar.html) | [Arquivo em formato Python](https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz) · [Outros formatos](https://cave.cs.toronto.edu/kriz/cifar.html#download) |
+| GenImage | Benchmark de origem do recorte da avaliação externa. A distribuição oficial é uma fonte alternativa para localizar os arquivos do manifesto. | Subconjunto Stable Diffusion V1.4, partições oficiais `train` e `val` | [Repositório oficial](https://github.com/GenImage-Dataset/GenImage#dataset) | [Google Drive](https://drive.google.com/drive/folders/1jGt10bwTbhEZuGXLyvrCuxOI0cBqQ1FS?usp=sharing) · [Baidu Yunpan](https://pan.baidu.com/s/1i0OFqYN5i6oFAxeK6bIwRQ), código `ztf1` |
+| GenImage Arrow | Espelho de onde foram coletados por streaming os 400 originais históricos. A avaliação externa usa 356 deles. | `3f4b9f921a673be09a93b335ed728cea0c6ecf33`, configurações `sd14-train` e `sd14-test` | [Espelho no Hugging Face](https://huggingface.co/datasets/nebula/GenImage-arrow) · [Revisão histórica](https://huggingface.co/datasets/nebula/GenImage-arrow/commit/3f4b9f921a673be09a93b335ed728cea0c6ecf33) | [Arquivos da revisão](https://huggingface.co/datasets/nebula/GenImage-arrow/tree/3f4b9f921a673be09a93b335ed728cea0c6ecf33) · [Lista de arquivos do espelho](https://huggingface.co/datasets/nebula/GenImage-arrow/tree/main) |
+
+O Git distribui os manifestos da seleção experimental. As bases completas e os arquivos originais das amostras ficam fora do repositório. Os manifestos registram identificadores, partições e SHA-256. Consulte os manifestos do [MVP inicial](data/preparados/cifake/manifest.csv), do [teste independente](data/preparados/cifake_teste_independente/manifest.csv), do [multicategoria e controle de cor](resultados/categorias/manifesto.csv) e da [avaliação externa](resultados/avaliacao_externa/manifesto.csv). A montagem e as condições de redistribuição do CIFAKE estão descritas no [guia de dados e atribuições](data/README.md).
+
+## Instalação
+
+Use PowerShell e Python 3.12. O clone abaixo seleciona a branch que reúne as quatro fases nesta revisão. Execute os comandos de uso na raiz do clone.
 
 ```powershell
-python -m venv .venv
+git clone --branch avaliacao-externa https://github.com/Marcenero/projeto-deteccao-imagem-IA.git
+Set-Location projeto-deteccao-imagem-IA
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m unittest discover -s testes -v
-git diff --check
 ```
-
-A consolidação externa passou em **83 testes** com Python 3.12.6, após os 76 da consolidação do controle de cor. A suíte completa usa os manifestos e os JPEGs preparados do MVP. Alguns testes ajustam modelos pequenos em diretórios temporários. [Montagem da amostra e atribuições](data/README.md)
 
 | Ambiente registrado | Python | NumPy | SciPy | Pillow | scikit-learn | joblib |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -59,13 +68,79 @@ A consolidação externa passou em **83 testes** com Python 3.12.6, após os 76 
 
 Os PNGs multicategoria registram Matplotlib 3.11.2. O ambiente atual usa 3.10.8, fixado em [requirements.txt](requirements.txt). A priorização semântica histórica do MVP depende de [requirements-semantic.txt](requirements-semantic.txt) e dos pesos e código ResNet-20 descritos no guia.
 
-## Reprodução e saídas
+## Como utilizar o projeto
 
-- **Consultar resultados existentes.** Os manifestos, relatórios, tabelas e gráficos versionados podem ser lidos diretamente. Os pesos históricos do MVP estão nos respectivos diretórios de resultados.
-- **Montar os dados.** Obtenha o CIFAKE v3 e preserve a árvore oficial em `data/raw/cifake/`. Monte as duas amostras do MVP pelos manifestos e confira os SHA-256. A etapa multicategoria usa diretamente os JPEGs originais referenciados pelo manifesto. [Dados e caminhos](data/README.md)
-- **Executar novamente.** Use as sequências por fase no [guia de reprodução](documentacao/metodologia_reproducao.md), em uma cópia de trabalho separada com destinos adequados. Scripts históricos de preparação, frequência, treino e robustez podem regravar saídas padrão. A seleção, a extração e os gráficos multicategoria também escrevem nos caminhos originais. O experimento multicategoria só substitui seu destino existente com `--sobrescrever`. A extração, o treino e a comparação do controle de cor protegem os destinos já preenchidos.
-- **Conferir artefatos.** Compare SHA-256 com os relatórios antes de reutilizar modelos e matrizes. JPEGs, NPZs e modelos locais do controle de cor ficam fora do Git. A reprodução byte a byte depende das versões, da plataforma e das bibliotecas de imagem.
-- **Reproduzir a avaliação externa.** Use os originais históricos locais em `data/prepared/smoke/originals/` e os dez modelos da etapa 8 em `models/controle_cor/`, com a referência RGB em `referencia_rgb/`. A inferência e a análise usam destinos novos e dispensam novo treino. [Comandos e verificação](documentacao/metodologia_reproducao.md#fase-4--avaliação-externa-etapa-10) · [Procedência e artefatos](avaliacao_externa/README.md)
+### 1. Consultar os resultados existentes
+
+Abra a [síntese final](documentacao/sintese_final.md), a seção [Resultados e figuras](#resultados-e-figuras) ou o [índice de figuras](documentacao/indice_figuras.md). Os manifestos definitivos, relatórios, tabelas e gráficos estão versionados, assim como os dez modelos históricos do MVP em `resultados/`. A consulta dispensa instalação, download de bases e treinamento.
+
+### 2. Reproduzir as fases do CIFAKE
+
+Extraia o CIFAKE v3 em `data/raw/cifake/`, com as pastas `train/REAL`, `train/FAKE`, `test/REAL` e `test/FAKE` diretamente sob essa raiz. Para o MVP, copie os 420 JPEGs para os caminhos indicados nos dois manifestos e confira o SHA-256 de cada cópia. Essa montagem recupera as partições publicadas sem repetir a seleção semântica. [Instruções de montagem](data/README.md#como-montar-a-amostra)
+
+**Fase 1 · MVP.** Com as amostras montadas e os modelos históricos do Git, execute a avaliação independente e a consolidação em destinos novos. A consolidação lê as predições históricas no caminho padrão da avaliação.
+
+```powershell
+.\.venv\Scripts\python.exe -m melhorias.avaliacao_independente --saida data/derivados/reproducao_mvp/avaliacao
+.\.venv\Scripts\python.exe -m analise_resultados.consolidar --saida data/derivados/reproducao_mvp/analise
+```
+
+Para refazer a extração, o treinamento e a avaliação inicial do MVP, use uma cópia de trabalho separada. Os módulos de treino leem as características no caminho padrão e podem regravar modelos e resultados.
+
+```powershell
+.\.venv\Scripts\python.exe -m extracao_caracteristicas.extrair
+.\.venv\Scripts\python.exe -m treinamento.treinar
+.\.venv\Scripts\python.exe -m experimentos.robustez
+.\.venv\Scripts\python.exe -m melhorias.treinamento_robusto
+.\.venv\Scripts\python.exe -m melhorias.treinamento_espectro_ampliado
+```
+
+A extração também aceita `--saida` para gerar apenas os vetores em outro local. O protocolo do teste independente exige os hashes dos modelos congelados. [Sequência completa do MVP](documentacao/metodologia_reproducao.md#reprodução-do-mvp)
+
+**Fase 2 · Ampliação multicategoria.** Com os JPEGs sob `data/raw/cifake/`, o extrator lê o manifesto multicategoria versionado e gera o NPZ usado no treino. Para repetir também a seleção, execute `categorias.selecao` antes da extração, na cópia separada, pois ela regrava manifesto, exclusões e contagens.
+
+```powershell
+.\.venv\Scripts\python.exe -m categorias.caracteristicas
+.\.venv\Scripts\python.exe -m categorias.experimento
+.\.venv\Scripts\python.exe -m categorias.figuras
+```
+
+A extração e a geração de figuras escrevem nos caminhos padrão. O treino exige que `resultados/categorias/experimento/` esteja livre, salvo se for passado `--sobrescrever`. Os NPZs e os 50 modelos principais são locais. [Procedimento e versões da fase 2](documentacao/metodologia_reproducao.md#como-executar)
+
+**Fase 3 · Controle de cor.** Em uma cópia separada, preserve o manifesto multicategoria, o relatório publicado da fase 2 e seus CSVs de referência. A extração em cinza usa os JPEGs CIFAKE referenciados pelo manifesto. O treino usa o NPZ em cinza e os relatórios para validar a entrada. A comparação usa as predições em cinza e obtém a referência RGB disponível ou a reconstrói a partir dos JPEGs.
+
+```powershell
+.\.venv\Scripts\python.exe -m controle_cor.caracteristicas
+.\.venv\Scripts\python.exe -m controle_cor.experimento
+.\.venv\Scripts\python.exe -m controle_cor.comparacao
+```
+
+Os comandos completos usam destinos fixos e recusam saídas existentes. Na cópia de reprodução, libere esses caminhos movendo as saídas publicadas da fase 3 para outra pasta. Os NPZs e modelos desta fase ficam em `data/derivados/controle_cor/` e `models/controle_cor/`, com subpastas `referencia_rgb/` para a reconstrução em RGB. [Destinos e procedimento da fase 3](documentacao/metodologia_reproducao.md#fase-3--controle-de-cor-etapa-8)
+
+### 3. Reproduzir a avaliação externa no GenImage
+
+Obtenha os 356 originais registrados no [manifesto externo](resultados/avaliacao_externa/manifesto.csv). Localize cada imagem por `caminho_original` e preserve seus bytes no `caminho_local` relativo à raiz, em `data/prepared/smoke/originals/`. Confira o SHA-256 de cada arquivo. Use os dez modelos espaciais aumentados congelados, cinco em `models/controle_cor/` e cinco RGB em `models/controle_cor/referencia_rgb/`. Confira os hashes no [inventário de modelos](resultados/avaliacao_externa/modelos.csv). Use Python 3.12.6 e as versões dos relatórios da fase 3, que a inferência verifica ao carregar os modelos.
+
+```powershell
+.\.venv\Scripts\python.exe -m avaliacao_externa.experimento --smoke
+$reproExterna = "data/derivados/avaliacao_externa/reproducao"
+.\.venv\Scripts\python.exe -m avaliacao_externa.experimento --saida "$reproExterna/resultados" --derivados "$reproExterna/matrizes"
+.\.venv\Scripts\python.exe -m avaliacao_externa.comparacao --origem "$reproExterna/resultados"
+```
+
+O teste reduzido usa quatro originais do manifesto e os dez modelos, com saídas temporárias. A execução completa usa os 356 originais e destinos novos. A análise lê os CSVs e o NPZ gerados pela inferência e usa as métricas CIFAKE versionadas. Para recuperar também a comparação de atributos com o CIFAKE, são necessários os NPZs da fase 3 e seus relatórios de extração com os hashes registrados.
+
+Num clone limpo, recupere os originais e obtenha os modelos congelados da fase 3. Se precisar reconstruir os modelos, compare seus hashes com os registrados antes de tentar a avaliação. A inferência rejeita originais ou modelos com SHA-256 divergente. Os NPZs também ficam fora do Git. A reprodução byte a byte depende das versões das bibliotecas e do ambiente. [Procedência, protocolo e reprodução](avaliacao_externa/README.md) · [Comandos e verificações da fase 4](documentacao/metodologia_reproducao.md#fase-4--avaliação-externa-etapa-10)
+
+## Testes automatizados
+
+Na raiz, com as dependências instaladas e os JPEGs das duas amostras do MVP montados conforme os manifestos, execute:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s testes -v
+```
+
+A suíte completa usa os manifestos, os 420 JPEGs preparados e os artefatos históricos do MVP versionados em `resultados/`. Alguns testes ajustam classificadores pequenos em diretórios temporários. Na consolidação do controle de cor, passaram 76 testes. A consolidação externa registrou **83 testes aprovados** com Python 3.12.6. [Montagem das amostras](data/README.md#como-montar-a-amostra)
 
 ## Estrutura dos diretórios
 

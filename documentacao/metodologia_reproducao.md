@@ -14,7 +14,7 @@ Como características espaciais e de frequência, isoladas ou combinadas, se com
 
 ### Dataset CIFAKE e amostras do MVP
 
-Foi utilizada a versão 3 do [CIFAKE no Kaggle](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images). As imagens REAL vêm do CIFAR-10; as FAKE foram geradas com Stable Diffusion 1.4. Os rótulos binários são REAL = 0 e FAKE = 1. Consulte o [artigo CIFAKE](https://doi.org/10.1109/ACCESS.2024.3356122) e seu [repositório](https://github.com/jordan-bird/CIFAKE-Real-and-AI-Generated-Synthetic-Images).
+Foi utilizada a versão 3 do [CIFAKE no Kaggle](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images/versions/3). As imagens REAL vêm do CIFAR-10; as FAKE foram geradas com Stable Diffusion 1.4. Os rótulos binários são REAL = 0 e FAKE = 1. Consulte o [artigo CIFAKE](https://doi.org/10.1109/ACCESS.2024.3356122) e seu [repositório](https://github.com/jordan-bird/CIFAKE-Real-and-AI-Generated-Synthetic-Images).
 
 | Amostra | REAL | FAKE | Imagens de origem | Uso |
 | --- | ---: | ---: | ---: | --- |
@@ -175,7 +175,7 @@ Os dois experimentos compartilham **407 das 420 imagens do MVP**, com os mesmos 
 
 O generalista balanceado tem o mesmo total de imagens que um especialista, com 3.000 imagens de cada categoria. Isso permite comparar estratégias com o mesmo orçamento de treino, variando também a quantidade de exemplos da categoria avaliada. Os subconjuntos da curva de aprendizado são aninhados. O menor usa 210 imagens, o mesmo tamanho do treino do MVP.
 
-São 50 modelos principais e 90 da curva. Cada modelo principal é avaliado nos sete cenários da validação e do teste de cada categoria; os da curva, no teste da própria categoria.
+São 50 ajustes principais e 90 ajustes adicionais para curvas de aprendizado. Cada modelo principal é avaliado nos sete cenários da validação e do teste de cada categoria. Os modelos das curvas são avaliados no teste da própria categoria.
 
 A métrica principal continua sendo o **F1 médio nos seis cenários transformados**. Também são registrados F1 original, AUC, acurácia, precisão, recall, especificidade e matriz de confusão.
 
@@ -201,23 +201,23 @@ Os manifestos, relatórios, tabelas e figuras versionados podem ser consultados 
 Get-FileHash resultados/categorias/manifesto.csv -Algorithm SHA256
 ```
 
-O valor esperado está em [selecao.json](../resultados/categorias/selecao.json). O hash é calculado sobre os bytes do CSV, incluindo as quebras de linha CRLF. As características, as predições e os 50 modelos principais foram gravados fora do Git. Para reutilizá-los, obtenha os arquivos da execução original e compare os hashes com os relatórios. Os 90 modelos da curva têm registro no relatório, mas o código não grava seus classificadores.
+O valor esperado está em [selecao.json](../resultados/categorias/selecao.json). O hash é calculado sobre os bytes do CSV, incluindo as quebras de linha CRLF. As características, as predições e os 50 modelos principais foram gravados fora do Git. Para reutilizá-los, obtenha os arquivos da execução original e compare os hashes com os relatórios. Dos 90 ajustes adicionais para curvas de aprendizado, o código guarda o registro no relatório e descarta os classificadores.
 
 O [`.gitattributes`](../.gitattributes) fixa CRLF no checkout para as entradas normalizadas cujo SHA-256 foi registrado sobre CRLF. Os manifestos do MVP e os resultados assinados do controle de cor que já armazenam os bytes finais no Git têm a conversão de texto desativada.
 
 - características e predições em `data/derivados/categorias/`;
 - os 50 modelos principais em `models/categorias/`.
 
-Para uma nova execução, use uma cópia de trabalho separada, um ambiente próprio e o CIFAKE v3 em `data/raw/cifake/`, com nomes, bytes e pastas oficiais preservados. Os comandos abaixo escrevem nos caminhos padrão dessa cópia.
+Para uma nova execução, use uma cópia de trabalho separada, um ambiente próprio e o CIFAKE v3 em `data/raw/cifake/`, com nomes, bytes e pastas oficiais preservados. Os comandos abaixo escrevem nos caminhos padrão dessa cópia. Comece pela extração se for reutilizar o manifesto versionado.
 
 ```powershell
-python -m categorias.selecao           # regrava manifesto, exclusões e contagens
-python -m categorias.caracteristicas   # regrava o NPZ e seu relatório
-python -m categorias.experimento       # treina 140 modelos e calcula métricas e bootstrap
-python -m categorias.figuras           # regrava os cinco PNGs a partir dos CSVs
+.\.venv\Scripts\python.exe -m categorias.selecao           # regrava manifesto, exclusões e contagens
+.\.venv\Scripts\python.exe -m categorias.caracteristicas   # regrava o NPZ e seu relatório
+.\.venv\Scripts\python.exe -m categorias.experimento       # ajusta 140 modelos e calcula métricas e bootstrap
+.\.venv\Scripts\python.exe -m categorias.figuras           # regrava os cinco PNGs a partir dos CSVs
 ```
 
-O treino exige que `resultados/categorias/experimento/` esteja ausente nessa cópia. Para gerar somente as figuras, basta manter as tabelas nessa pasta e executar `categorias.figuras` na cópia separada. A reprodução também depende das versões abaixo.
+O treino exige que `resultados/categorias/experimento/` esteja ausente nessa cópia, a menos que seja passado `--sobrescrever`. Para gerar somente as figuras, basta manter as tabelas nessa pasta e executar `categorias.figuras` na cópia separada. A reprodução também depende das versões abaixo.
 
 | Dependência | Execução multicategoria | Instruções e dependências do repositório |
 | --- | --- | --- |
@@ -302,11 +302,13 @@ A etapa 8.1 extrai 13 características espaciais em escala de cinza para as mesm
 
 O vetor contém média e desvio padrão de intensidade, oito proporções do histograma em intervalos fixos de [0, 1], as médias das diferenças absolutas entre vizinhos horizontais e verticais e a variância do Laplaciano com repetição das bordas. A comparação entre 40 atributos RGB e 13 de luminância é exploratória. A mudança de dimensionalidade e de atributos limita a atribuição de diferenças de desempenho à cor.
 
-Na raiz do projeto, com o CIFAKE v3 disponível e o ambiente virtual ativo, execute a amostra de duas imagens por categoria, divisão e classe. A execução completa usa todo o manifesto.
+Na raiz de uma cópia separada, mantenha o manifesto, `selecao.json` e o experimento multicategoria publicado em `resultados/categorias/`, além dos JPEGs CIFAKE v3. Para liberar os destinos fixos da execução completa, mova `resultados/controle_cor/caracteristicas.json` e as pastas `experimento/`, `comparacao/` e `referencia_rgb/` de `resultados/controle_cor/` para um local de preservação. Se houver artefatos locais da fase 3, use uma cópia com `data/derivados/controle_cor/` e `models/controle_cor/` livres. Para reconstruir os cinco modelos RGB, a cópia deve estar sem as predições e os modelos originais da fase 2, que têm prioridade quando presentes.
+
+A opção de amostra extrai duas imagens por categoria, divisão e classe. A execução completa usa todo o manifesto.
 
 ```powershell
-python -m controle_cor.caracteristicas --amostra-por-grupo 2
-python -m controle_cor.caracteristicas
+.\.venv\Scripts\python.exe -m controle_cor.caracteristicas --amostra-por-grupo 2
+.\.venv\Scripts\python.exe -m controle_cor.caracteristicas
 ```
 
 A amostra é gravada em `.cache/controle_cor/amostra/`. A extração completa grava a matriz `X` de dimensão `(35970, 7, 13)` em `data/derivados/controle_cor/caracteristicas.npz`, junto com IDs, classes, categorias, partições, ordens e nomes dos cenários e atributos. O [relatório da etapa 8.1](../resultados/controle_cor/caracteristicas.json) registra versões, hashes, duração e inconsistências. Saídas já existentes são protegidas. Uma divergência de entrada encerra a execução e é registrada no relatório.
@@ -316,11 +318,11 @@ A amostra é gravada em `.cache/controle_cor/amostra/`. A extração completa gr
 A etapa 8.2 ajusta os três especialistas e os dois generalistas com as mesmas máscaras de treino e hiperparâmetros do experimento multicategoria. Todos usam os sete cenários de cada imagem de treino. A avaliação cobre validação e teste nas três categorias com FAKE como classe positiva e decisão pela maior probabilidade. A métrica principal é a média do F1 nos seis cenários transformados.
 
 ```powershell
-python -m controle_cor.experimento --amostra-por-grupo 2
-python -m controle_cor.experimento
+.\.venv\Scripts\python.exe -m controle_cor.experimento --amostra-por-grupo 2
+.\.venv\Scripts\python.exe -m controle_cor.experimento
 ```
 
-A amostra grava saídas em `.cache/controle_cor/experimento_amostra/`. A execução completa grava os cinco modelos em `models/controle_cor/`, as predições em `data/derivados/controle_cor/predicoes.npz` e as tabelas e hashes em [resultados/controle_cor/experimento/](../resultados/controle_cor/experimento/). Cada destino é reservado sem sobrescrever saídas existentes. O [relatório](../resultados/controle_cor/experimento/relatorio.json) registra o hash de cada lista ordenada de IDs de treino, calculado sobre os IDs em UTF-8 separados por LF, sem LF final. As importâncias medem a redução de impureza nos modelos ajustados.
+A opção de amostra do treino também lê o NPZ da extração completa e grava saídas em `.cache/controle_cor/experimento_amostra/`. O treino completo grava os cinco modelos em `models/controle_cor/`, as predições em `data/derivados/controle_cor/predicoes.npz` e as tabelas e hashes em [resultados/controle_cor/experimento/](../resultados/controle_cor/experimento/). Cada destino é reservado sem sobrescrever saídas existentes. O [relatório](../resultados/controle_cor/experimento/relatorio.json) registra o hash de cada lista ordenada de IDs de treino, calculado sobre os IDs em UTF-8 separados por LF, sem LF final. As importâncias medem a redução de impureza nos modelos ajustados.
 
 O NPZ mantém as chaves do experimento multicategoria `<treino>__espacial_aumentado__<divisão>__<categoria>__p` e `__classe`, com matrizes de imagens por cenário. O sufixo `__p` contém a probabilidade de FAKE. As linhas seguem os IDs em `<categoria>__<divisão>__image_id`, e as colunas seguem `cenarios`. A chave `<categoria>__<divisão>__y` registra os rótulos reais. Para comparações pareadas, confira os conjuntos de IDs e o alinhamento dos cenários entre os dois NPZs.
 
@@ -331,8 +333,8 @@ A etapa 8.3 prioriza as predições RGB originais e, quando elas estão ausentes
 Na execução registrada, estavam ausentes os artefatos RGB originais da etapa 7. Foram ajustados cinco modelos RGB no ambiente usado no ajuste dos cinco modelos em cinza. As métricas e matrizes de confusão coincidiram com as publicadas nas 210 combinações dos cinco regimes. A verificação teve como referência as tabelas publicadas, pois as predições originais por imagem estavam indisponíveis. Cada representação forneceu 313.950 predições pareadas por ID nas divisões de validação e teste. [Reconciliação das métricas RGB](../resultados/controle_cor/comparacao/reconciliacao_rgb.csv)
 
 ```powershell
-python -m controle_cor.comparacao --amostra-por-classe 12
-python -m controle_cor.comparacao
+.\.venv\Scripts\python.exe -m controle_cor.comparacao --amostra-por-classe 12
+.\.venv\Scripts\python.exe -m controle_cor.comparacao
 ```
 
 A amostra usa 12 imagens por classe em cada categoria e partição. Suas tabelas e figuras ficam em `.cache/controle_cor/comparacao_amostra/`. Se necessário, o primeiro comando também prepara a referência RGB para as duas execuções. A execução completa alinha os IDs com o manifesto, calcula cinza menos RGB e usa 10.000 reamostragens pareadas de imagens de teste, estratificadas por classe em cada categoria. Os sete cenários de cada imagem são reamostrados juntos. A [síntese](../resultados/controle_cor/comparacao/sintese.md) e o [relatório](../resultados/controle_cor/comparacao/relatorio.json) documentam as comparações principais, as médias entre categorias, as diferenças em relação ao RGB publicado e a procedência dos artefatos. Os intervalos são exploratórios, sem correção para múltiplas comparações, e condicionais aos modelos treinados.
@@ -366,7 +368,7 @@ Sem argumentos de destino, os relatórios, CSVs e seis figuras são gravados em 
 
 ### Contagens e limites de interpretação
 
-As fases do CIFAKE registram dez configurações ajustadas no MVP, 50 ajustes principais e 90 das curvas no multicategoria, e cinco ajustes cinza mais cinco reconstruções RGB no controle de cor. A avaliação externa reutiliza esses dez últimos artefatos e acrescenta zero ajustes. No MVP, as 8.400 predições citadas referem-se ao teste independente. As 313.950 por representação do controle de cor cobrem validação e teste. As 56.960 externas cobrem apenas o experimento final com as 356 imagens, sem incluir as 640 predições da execução reduzida.
+O MVP registra dez configurações ajustadas. A fase multicategoria registra 50 ajustes principais e 90 ajustes adicionais para curvas de aprendizado. O controle de cor registra cinco ajustes em cinza e cinco reconstruções RGB. A avaliação externa reutiliza esses dez últimos artefatos e acrescenta zero ajustes. No MVP, as 8.400 predições citadas referem-se ao teste independente. As 313.950 por representação do controle de cor cobrem validação e teste. As 56.960 externas cobrem apenas o experimento final com as 356 imagens, sem incluir as 640 predições da execução reduzida.
 
 O recorte GenImage resulta de streaming histórico com probabilidades desiguais de inclusão, amostra pequena e conteúdo sem controle semântico entre classes. Os REAL são JPEGs de dimensões variáveis e os FAKE são PNGs de 512 × 512 do mesmo gerador usado no CIFAKE. A recompressão em B preserva a influência de artefatos históricos. A ausência de coincidências por SHA-256 ou pares suspeitos por dHash limita a sobreposição detectada, sem garantir independência absoluta. As comparações entre datasets são descritivas e não pareadas. O CIFAKE dá pesos iguais às categorias, e o GenImage agrega as imagens de cada recorte. Os intervalos são condicionais à amostra e aos modelos e exploratórios, sem correção para múltiplas comparações. Os modelos foram treinados exclusivamente em 32 × 32 e as condições nativas avaliam transferência de escala sem ajuste específico. Outros geradores permanecem fora da avaliação. [Discussão integrada](sintese_final.md#discussão-integrada)
 
@@ -375,12 +377,11 @@ O recorte GenImage resulta de streaming histórico com probabilidades desiguais 
 Na raiz do projeto, com Python 3.12 e PowerShell:
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt
 ```
 
-O segundo arquivo é necessário para a ResNet-20 de priorização. Código e pesos adicionais da revisão `786c16252c0fc58ee9adac063f8337cc4a7a497a` devem estar nos caminhos previstos em `preparacao_dados/selecao_semantica.py`; a implementação verifica seus hashes. O arquivo de pesos `cifar10_resnet20-4118986f.pt` e o código do modelo devem ser obtidos do [projeto oficial](https://github.com/chenyaofo/pytorch-cifar-models/tree/786c16252c0fc58ee9adac063f8337cc4a7a497a).
+Para repetir a priorização com a ResNet-20, instale também `requirements-semantic.txt` com `.\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt`. Código e pesos adicionais da revisão `786c16252c0fc58ee9adac063f8337cc4a7a497a` devem estar nos caminhos previstos em `preparacao_dados/selecao_semantica.py`. A implementação verifica seus hashes. O arquivo de pesos `cifar10_resnet20-4118986f.pt` e o código do modelo devem ser obtidos do [projeto oficial](https://github.com/chenyaofo/pytorch-cifar-models/tree/786c16252c0fc58ee9adac063f8337cc4a7a497a).
 
 ## Reprodução do MVP
 
@@ -388,30 +389,30 @@ Os manifestos fixam as 420 imagens e suas partições experimentais. Para reprod
 
 Para reconstruir a seleção semântica original, extraia os diretórios oficiais em `data/raw/cifake/`, preservando nomes e bytes. Use os CSVs de revisão e os mapas em `resultados/cifake/` e `resultados/melhorias/teste_independente/`, além do protocolo e das anotações preservadas para a amostra independente. Confira os hashes registrados. A reprodução byte a byte dos modelos pode depender do ambiente e das versões das bibliotecas.
 
-Os comandos abaixo usam `python` para representar o Python do ambiente virtual. **Leia os efeitos antes de executá-los:**
+Os comandos de preparação e revisão abaixo pertencem à reconstrução histórica. Para avaliar a amostra montada pelos manifestos, execute diretamente os dois últimos comandos, com os modelos congelados. Faça a reconstrução histórica somente em uma cópia separada e preserve as saídas existentes.
 
 ```powershell
 # Reconstruir a amostra inicial a partir das anotações existentes
-python -m preparacao_dados.cifake prepare
+.\.venv\Scripts\python.exe -m preparacao_dados.cifake prepare
 
 # Análise e extração das características iniciais
-python -m analise_frequencias.explorar
-python -m extracao_caracteristicas.extrair --saida resultados/caracteristicas_reproducao
+.\.venv\Scripts\python.exe -m analise_frequencias.explorar
+.\.venv\Scripts\python.exe -m extracao_caracteristicas.extrair --saida data/derivados/reproducao_mvp/caracteristicas
 
 # Preparação da amostra independente, seguida de revisão humana
-python -m preparacao_independente.preparar preparar
-python -m preparacao_independente.preparar revisar
-python -m preparacao_independente.preparar status
-python -m preparacao_independente.finalizar
+.\.venv\Scripts\python.exe -m preparacao_independente.preparar preparar
+.\.venv\Scripts\python.exe -m preparacao_independente.preparar revisar
+.\.venv\Scripts\python.exe -m preparacao_independente.preparar status
+.\.venv\Scripts\python.exe -m preparacao_independente.finalizar
 
 # Avaliação dos modelos congelados e consolidação
-python -m melhorias.avaliacao_independente --saida resultados/melhorias/teste_independente/avaliacao_reproducao
-python -m analise_resultados.consolidar --saida resultados/analise_final_reproducao
+.\.venv\Scripts\python.exe -m melhorias.avaliacao_independente --saida data/derivados/reproducao_mvp/avaliacao
+.\.venv\Scripts\python.exe -m analise_resultados.consolidar --saida data/derivados/reproducao_mvp/analise
 ```
 
 `cifake prepare` depende das anotações históricas e pode gravar no destino e resumo originais; faça backup antes. `analise_frequencias.explorar` sobrescreve `resultados/frequencias/`; a extração aceita `--saida`, mas grava nos arquivos desse destino. A preparação independente recusa candidatos existentes; a revisão altera o CSV de anotações e depende de intervenção humana; a finalização recusa destino existente e exige cotas e verificações de integridade. Avaliação e consolidação recusam pastas de saída existentes e exigem os manifestos, protocolo, modelos e resultados prévios.
 
-Para reconstruir modelos e resultados intermediários, os pontos de entrada são `python -m treinamento.treinar`, `python -m experimentos.robustez`, `python -m melhorias.treinamento_robusto` e `python -m melhorias.treinamento_espectro_ampliado`. **Eles treinam ou avaliam novamente e sobrescrevem saídas em seus diretórios padrão**; preserve os artefatos antes de usá-los. A avaliação independente e a consolidação usam os modelos e predições congelados e não exigem novo treinamento.
+Para reconstruir modelos e resultados intermediários, siga os comandos do [MVP no README principal](../README.md#2-reproduzir-as-fases-do-cifake). O treino lê os CSVs da extração em `resultados/caracteristicas/`. Gere esses CSVs com o extrator sem `--saida` na cópia separada antes do treino. Os módulos de treino e robustez podem regravar saídas padrão. A avaliação independente exige os modelos congelados. A consolidação usa esses mesmos modelos e as predições históricas em `resultados/melhorias/teste_independente/avaliacao/`, mesmo quando a avaliação independente é refeita com um destino alternativo.
 
 ## Estrutura de diretórios
 
