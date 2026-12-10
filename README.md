@@ -1,6 +1,8 @@
 # Detecção de imagens geradas por IA
 
-Projeto acadêmico de Segurança da Informação que compara classificadores Random Forest para distinguir imagens reais de sintéticas sob compressão, redimensionamento e desfoque. O estudo avalia a transferência entre categorias, a troca de RGB por luminância e a generalização dos modelos CIFAKE para o GenImage em escala reduzida e nativa.
+**Autores:** João Henrique Oliveira Medina e Marcelo Fukuya Ohno · Universidade Federal de São Paulo, Campus São José dos Campos
+
+Projeto acadêmico de Segurança da Informação, no tema de Análise Forense Digital, que compara classificadores Random Forest para distinguir imagens reais de sintéticas sob compressão, redimensionamento e desfoque. O estudo avalia a transferência entre categorias, a troca de RGB por luminância e a generalização dos modelos CIFAKE para o GenImage em escala reduzida e nativa.
 
 [Leia a síntese final](documentacao/sintese_final.md) · [Consulte o protocolo e a reprodução](documentacao/metodologia_reproducao.md) · [Escolha figuras e tabelas](documentacao/indice_figuras.md)
 
@@ -9,7 +11,7 @@ Projeto acadêmico de Segurança da Informação que compara classificadores Ran
 | Fase | Desenho | Resultado principal |
 | --- | --- | --- |
 | **1 · MVP original** | 420 automóveis do CIFAKE v3, selecionados por revisão humana após priorização com ResNet-20. Dez modelos espaciais, espectrais e híbridos, com e sem aumento. | No teste independente de 120 imagens do mesmo CIFAKE, o aumento de dados elevou o F1 médio transformado em 16,21 p.p. no espectral de três atributos e 20,13 p.p. no espectral ampliado. A vantagem dos híbridos sobre o espacial aumentado variou entre avaliações. |
-| **2 · Ampliação multicategoria** | 35.970 imagens de automóvel, avião e cervo. Três especialistas, dois generalistas e curvas de aprendizado. São 50 ajustes principais e 90 ajustes adicionais para curvas de aprendizado. | No espacial aumentado, o F1 médio transformado foi 0,8443 para especialistas na própria categoria, 0,2975 fora dela e 0,7767 e 0,7655 nos dois generalistas. Os ganhos do espacial aumentado acima de 900 imagens foram limitados em automóvel e avião. |
+| **2 · Ampliação multicategoria** | 35.970 imagens de automóvel, avião e cervo. Três especialistas, dois generalistas e curvas de aprendizado. São 50 ajustes principais e 90 ajustes adicionais para curvas de aprendizado. | No espacial aumentado, o F1 médio transformado foi 0,8443 para especialistas na própria categoria, 0,2975 fora dela e 0,7767 e 0,7655 nos dois generalistas. Acima de 900 imagens, o espacial aumentado não teve ganho em automóvel e teve ganho limitado em avião. |
 | **3 · Controle de cor** | Mesmas imagens e partições da ampliação. Cinco modelos em cinza de 13 atributos e cinco ajustes RGB de 40 atributos para reconstruir a referência. | Cinza ganhou 8,88 p.p. na transferência dos especialistas e perdeu 4,96 p.p. na própria categoria. Os generalistas completo e balanceado perderam 7,61 e 6,40 p.p. sob transformação. A diferença entre dentro e fora da categoria encolheu 13,84 p.p. |
 | **4 · Avaliação externa** | 356 imagens do GenImage SD 1.4, balanceadas por classe e partição oficial. Dez modelos congelados da fase 3, quatro condições e 56.960 predições, sem novos ajustes. | O F1 externo dos generalistas ficou abaixo do CIFAKE. Na comparação pareada entre o recorte central em 32 × 32 e em escala nativa, RGB ganhou de 13,63 a 16,15 p.p. e luminância perdeu de 27,66 a 35,03 p.p. |
 
@@ -51,10 +53,10 @@ O Git distribui os manifestos da seleção experimental. As bases completas e os
 
 ## Instalação
 
-Use PowerShell e Python 3.12. O clone abaixo seleciona a branch que reúne as quatro fases nesta revisão. Execute os comandos de uso na raiz do clone.
+Use PowerShell e Python 3.12. O clone abaixo usa a branch `main`, que reúne as quatro fases. Execute os comandos de uso na raiz do clone.
 
 ```powershell
-git clone --branch avaliacao-externa https://github.com/Marcenero/projeto-deteccao-imagem-IA.git
+git clone https://github.com/Marcenero/projeto-deteccao-imagem-IA.git
 Set-Location projeto-deteccao-imagem-IA
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -129,6 +131,8 @@ $reproExterna = "data/derivados/avaliacao_externa/reproducao"
 ```
 
 O teste reduzido usa quatro originais do manifesto e os dez modelos, com saídas temporárias. A execução completa usa os 356 originais e destinos novos. A análise lê os CSVs e o NPZ gerados pela inferência e usa as métricas CIFAKE versionadas. Para recuperar também a comparação de atributos com o CIFAKE, são necessários os NPZs da fase 3 e seus relatórios de extração com os hashes registrados.
+
+Os dez modelos congelados da fase 3 não estão no GitHub, portanto o clone sozinho não permite reexecutar a fase 4. Os resultados dessa fase estão versionados em [`resultados/avaliacao_externa/`](resultados/avaliacao_externa/) e podem ser consultados diretamente.
 
 Num clone limpo, recupere os originais e obtenha os modelos congelados da fase 3. Se precisar reconstruir os modelos, compare seus hashes com os registrados antes de tentar a avaliação. A inferência rejeita originais ou modelos com SHA-256 divergente. Os NPZs também ficam fora do Git. A reprodução byte a byte depende das versões das bibliotecas e do ambiente. [Procedência, protocolo e reprodução](avaliacao_externa/README.md) · [Comandos e verificações da fase 4](documentacao/metodologia_reproducao.md#fase-4--avaliação-externa-etapa-10)
 

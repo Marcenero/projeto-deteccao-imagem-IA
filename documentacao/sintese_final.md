@@ -93,7 +93,7 @@ F1 médio transformado dos especialistas espaciais aumentados em suas próprias 
 | Avião | 0,7722 | 0,8195 | 0,8150 | 0,8226 | +5,04 [3,70 a 6,40] |
 | Cervo | 0,7975 | 0,8082 | 0,8408 | 0,8452 | +4,77 [3,33 a 6,27] |
 
-Acima de 900 imagens, os ganhos foram limitados no espacial aumentado em automóvel e avião. Em cervo, o ganho mais visível ocorreu de 900 para 3.000, seguido por +0,44 p.p. entre 3.000 e 9.000. Cada ponto tem um subconjunto aninhado fixo e um ajuste por configuração. Os ICs da tabela comparam os extremos de tamanho e os pontos intermediários descrevem apenas a trajetória observada.
+Acima de 900 imagens, o espacial aumentado não teve ganho em automóvel, em que o F1 passou de 0,8790 para 0,8651, e teve ganho limitado em avião. Em cervo, o ganho mais visível ocorreu de 900 para 3.000, seguido por +0,44 p.p. entre 3.000 e 9.000. Cada ponto tem um subconjunto aninhado fixo e um ajuste por configuração. Os ICs da tabela comparam os extremos de tamanho e os pontos intermediários descrevem apenas a trajetória observada.
 
 [Curvas completas](../resultados/categorias/experimento/curva_aprendizado.csv) · [Comparações 210 → 9.000](../resultados/categorias/experimento/diferencas_pareadas.csv)
 
@@ -112,6 +112,10 @@ Como os artefatos RGB originais estavam indisponíveis, a referência foi recons
 O maior ganho ocorreu no especialista em cervo avaliado em avião, **+28,82 p.p.** (25,71 a 31,93). O recall de FAKE subiu 24,25 p.p. e a especificidade caiu 13,74 p.p. Nos seis cenários transformados, houve **1.448 falsos negativos a menos** e **817 falsos positivos a mais**. Cinco dos seis pares de transferência ganharam F1. Em quatro desses ganhos, a alta de recall veio acompanhada de menor especificidade.
 
 A maior perda ocorreu no generalista completo em cervo, **−25,56 p.p.** (−27,93 a −23,27), com queda de 28,80 p.p. no recall e 1.728 falsos negativos a mais. Os dois generalistas, avaliados apenas no cenário original, ganharam F1 em média (+2,56 e +5,06 p.p. para completo e balanceado). A média sob transformação caiu. As contagens de erros somam ocorrências por cenário e podem repetir a mesma imagem de origem.
+
+A perda dos generalistas em cinza se concentra em cervo, com −25,56 p.p. no completo e −25,10 p.p. no balanceado (−27,28 a −22,89). Em automóvel, as diferenças foram de −0,73 e +1,09 p.p., com ICs que incluem zero. Em avião houve ganho de +3,47 p.p. (1,94 a 5,05) e +4,83 p.p. (3,12 a 6,66), respectivamente.
+
+O ganho médio de F1 fora da categoria não aparece na AUC, que não depende da regra fixa de decisão. Na média dos seis pares nos cenários transformados, a AUC foi **0,6959 em RGB e 0,6934 em cinza**, enquanto o recall subiu de 0,211 para 0,298 e a especificidade caiu de 0,921 para 0,872. Em três dos seis pares, F1 e AUC mudaram em sentidos opostos. Cervo → automóvel e automóvel → cervo ganharam F1 e perderam AUC, e avião → cervo perdeu F1 e ganhou AUC. Em média, o resultado é compatível com modelos que respondem FAKE com mais frequência, sem melhor separação entre as classes. [AUC por par](../resultados/controle_cor/comparacao/resumo.csv)
 
 [Agregados](../resultados/controle_cor/comparacao/agregados.csv) · [15 comparações e ICs](../resultados/controle_cor/comparacao/comparacoes_pareadas.csv) · [Confusões e métricas](../resultados/controle_cor/comparacao/metricas_cenario.csv) · [Reconciliação RGB](../resultados/controle_cor/comparacao/reconciliacao_rgb.csv) · [Relatório](../resultados/controle_cor/comparacao/relatorio.json)
 
@@ -135,6 +139,19 @@ A direção de D menos A se repetiu em `val` e `train` para os quatro generalist
 | Balanceado RGB | 28,65% → 47,19% | 78,09% → 64,61% | 39 → 63 | 127 → 94 |
 | Balanceado cinza | 84,27% → 31,46% | 39,89% → 46,07% | 107 → 96 | 28 → 122 |
 
+A AUC mostra um padrão diferente do F1.
+
+| AUC base no GenImage | A | B | C | D |
+| --- | ---: | ---: | ---: | ---: |
+| Completo RGB | 0,6588 | 0,6572 | 0,6601 | 0,6479 |
+| Completo cinza | 0,6366 | 0,6287 | 0,4122 | 0,4068 |
+| Balanceado RGB | 0,6545 | 0,6640 | 0,6346 | 0,6194 |
+| Balanceado cinza | 0,6740 | 0,6615 | 0,4071 | 0,3894 |
+
+Nos modelos RGB, o ganho de F1 de A para D não veio acompanhado de ganho de AUC, que diminuiu nos dois. Ele reflete respostas FAKE mais frequentes. Nos modelos em cinza, a queda é real. Em C e D, a AUC fica abaixo de 0,5, valor esperado de uma ordenação aleatória, e os escores de FAKE tendem a ser maiores nas imagens reais. Os valores de AUC são estimativas pontuais, sem IC calculado. [Métricas](../resultados/avaliacao_externa/experimento/metricas.csv)
+
+Como referência, responder sempre FAKE nessa amostra balanceada resulta em F1 de **0,667**, com recall 1 e especificidade 0. No cenário base, entre os generalistas, apenas o balanceado em cinza em A e B supera esse valor. Por isso, o F1 externo isolado não indica um detector confiável.
+
 Na base, B menos A variou de −1,60 a +1,63 p.p. e D menos C, de −0,52 a +0,33 p.p. Os oito intervalos incluíram zero. A análise não definiu margem nem aplicou teste de equivalência. As médias transformadas ficaram abaixo do F1 base em seis dos oito pares de generalista e condição. O balanceado RGB obteve média superior à base em A e B. A tabela compara a média sobre os mesmos seis cenários.
 
 | Generalista | CIFAKE transformado | GenImage A transformado | GenImage B transformado |
@@ -152,7 +169,7 @@ Na luminância, a mediana da variância do Laplaciano passou de 0,0720 em A para
 
 O aumento de dados foi especialmente importante para as características espectrais nas transformações avaliadas. O espacial aumentado e os híbridos aumentados tiveram F1 próximo no teste independente do MVP. A ampliação mostrou que essa proximidade pode variar na transferência, e que aumentar a amostra em uma categoria traz ganhos menores depois dos primeiros pontos das curvas.
 
-O desempenho intermediário dos generalistas RGB mostra um compromisso observável entre ajustar uma única categoria e cobrir as três. A comparação entre generalista completo e balanceado também varia a quantidade de imagens por categoria. Os especialistas em cinza reduziram a diferença entre a própria categoria e as demais, tanto pelo ganho nas transferências quanto pela queda na própria categoria. O F1 médio fora da categoria ainda foi 0,3863, muito abaixo dos 0,7947 na própria categoria. Os dois generalistas em cinza perderam desempenho sob as transformações, com as maiores perdas em cervo.
+O desempenho intermediário dos generalistas RGB mostra um compromisso observável entre ajustar uma única categoria e cobrir as três. A comparação entre generalista completo e balanceado também varia a quantidade de imagens por categoria. Os especialistas em cinza reduziram a diferença entre a própria categoria e as demais, tanto pelo ganho nas transferências quanto pela queda na própria categoria. O F1 médio fora da categoria ainda foi 0,3863, muito abaixo dos 0,7947 na própria categoria. Os dois generalistas em cinza perderam desempenho médio sob as transformações, com a perda concentrada em cervo e ganho em avião.
 
 As matrizes de confusão tornam o custo das mudanças visível. Falsos positivos podem contestar imagens reais. Falsos negativos podem deixar passar imagens sintéticas. Alterações em F1 podem combinar mudanças em sentidos opostos nesses erros. As importâncias por impureza são descritivas e dependem da representação e do conjunto usado para o ajuste.
 
